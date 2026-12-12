@@ -14,7 +14,9 @@ class AuthController extends Controller
     public function showLogin(): Response|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->route('admin.bookings.index');
+            return Auth::user()?->isKapster()
+                ? redirect()->route('kapster.tasks.index')
+                : redirect()->route('admin.bookings.index');
         }
 
         return Inertia::render('Admin/Login');
@@ -29,6 +31,12 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+
+            if (Auth::user()?->isKapster()) {
+                return redirect()
+                    ->route('kapster.tasks.index')
+                    ->with('success', 'Selamat datang di Panel Kapster.');
+            }
 
             return redirect()
                 ->intended(route('admin.bookings.index'))

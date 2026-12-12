@@ -70,13 +70,20 @@ export default function AdminLogin() {
                     )}
                 </Form>
 
-                <div className="mt-6 text-center">
+                <div className="mt-6 flex items-center justify-between gap-3 border-t border-zinc-800 pt-5 text-xs">
                     <Link
                         href="/"
-                        className="inline-flex items-center gap-1.5 text-xs text-zinc-400 transition hover:text-amber-400"
+                        className="inline-flex items-center gap-1.5 text-zinc-400 transition hover:text-amber-400"
                     >
                         <ArrowLeft className="size-3.5" />
-                        Kembali ke Beranda
+                        Beranda
+                    </Link>
+                    <Link
+                        href="/kapster/login"
+                        className="inline-flex items-center gap-1.5 text-zinc-400 transition hover:text-amber-400"
+                    >
+                        <Scissors className="size-3.5" />
+                        Login Kapster
                     </Link>
                 </div>
             </div>

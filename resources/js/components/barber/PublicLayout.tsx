@@ -68,6 +68,9 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                         <Link href="/cek-jadwal" className="transition hover:text-(--lp-accent-text)">
                             Cek Jadwal
                         </Link>
+                        <Link href="/kapster" className="text-(--lp-text-subtle) transition hover:text-(--lp-text)">
+                            Panel Kapster
+                        </Link>
                         <Link href="/admin" className="text-(--lp-text-subtle) transition hover:text-(--lp-text)">
                             Admin
                         </Link>
@@ -166,6 +169,14 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                                         {theme === 'dark' ? <Sun className="size-4 text-(--lp-accent-text)" /> : <Moon className="size-4 text-(--lp-accent-text)" />}
                                         {theme === 'dark' ? 'Ganti ke Light Mode' : 'Ganti ke Dark Mode'}
                                     </button>
+                                    <Link
+                                        href="/kapster"
+                                        onClick={() => setMobileOpen(false)}
+                                        className="flex min-h-12 items-center gap-2 rounded-xl border border-(--lp-border) bg-(--lp-surface) px-4 text-(--lp-text-muted)"
+                                    >
+                                        <Scissors className="size-4" />
+                                        Panel Kapster
+                                    </Link>
                                     <Link
                                         href="/admin"
                                         onClick={() => setMobileOpen(false)}

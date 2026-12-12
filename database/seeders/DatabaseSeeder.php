@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Admin Karsa',
                 'password' => Hash::make('wirawan123'),
+                'role' => User::ROLE_ADMIN,
                 'email_verified_at' => now(),
             ]
         );
@@ -24,6 +25,7 @@ class DatabaseSeeder extends Seeder
         $barbers = [
             [
                 'name' => 'Raka Pratama',
+                'email' => 'raka@karsabarber.id',
                 'role' => 'Master Barber',
                 'specialty' => 'Skin Fade, Classic Pompadour',
                 'experience' => '7 Tahun',
@@ -31,6 +33,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'Dimas Nugraha',
+                'email' => 'dimas@karsabarber.id',
                 'role' => 'Senior Barber',
                 'specialty' => 'Textured Crop, Scissor Cut',
                 'experience' => '5 Tahun',
@@ -38,6 +41,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'Arif Hidayat',
+                'email' => 'arif@karsabarber.id',
                 'role' => 'Grooming Specialist',
                 'specialty' => 'Beard Sculpt, Hot Towel Shave',
                 'experience' => '6 Tahun',
@@ -47,7 +51,26 @@ class DatabaseSeeder extends Seeder
 
         $barberModels = [];
         foreach ($barbers as $item) {
-            $barberModels[] = Barber::updateOrCreate(['name' => $item['name']], $item);
+            $kapsterUser = User::updateOrCreate(
+                ['email' => $item['email']],
+                [
+                    'name' => $item['name'],
+                    'password' => Hash::make('kapster123'),
+                    'role' => User::ROLE_KAPSTER,
+                    'email_verified_at' => now(),
+                ]
+            );
+
+            $barberModels[] = Barber::updateOrCreate(
+                ['name' => $item['name']],
+                [
+                    'user_id' => $kapsterUser->id,
+                    'role' => $item['role'],
+                    'specialty' => $item['specialty'],
+                    'experience' => $item['experience'],
+                    'work_days' => $item['work_days'],
+                ]
+            );
         }
 
         $today = today()->toDateString();

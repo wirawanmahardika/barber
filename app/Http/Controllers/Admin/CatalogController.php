@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Barber;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -15,7 +18,16 @@ class CatalogController extends Controller
     public function barbers(): Response
     {
         return Inertia::render('Admin/Barbers/Index', [
-            'barbers' => Barber::withCount('bookings')->orderBy('id')->get(),
+            'barbers' => Barber::with('user:id,email')
+                ->withCount('bookings')
+                ->orderBy('id')
+                ->get()
+                ->map(function (Barber $barber): array {
+                    return [
+                        ...$barber->toArray(),
+                        'login_email' => $barber->user?->email,
+                    ];
+                }),
         ]);
     }
 
@@ -28,13 +40,28 @@ class CatalogController extends Controller
             'experience' => ['required', 'string', 'max:40'],
             'work_days' => ['required', 'string', 'max:80'],
             'photo' => ['nullable', 'image', 'max:4096'],
+            'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')],
+            'password' => ['nullable', 'required_with:email', 'string', 'min:6', 'max:100'],
         ]);
 
         $photoPath = $request->hasFile('photo')
             ? $request->file('photo')->store('landing/barbers', 'public')
             : null;
 
+        $userId = null;
+        if (! empty($validated['email'])) {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'role' => User::ROLE_KAPSTER,
+                'email_verified_at' => now(),
+            ]);
+            $userId = $user->id;
+        }
+
         Barber::create([
+            'user_id' => $userId,
             'name' => $validated['name'],
             'role' => $validated['role'],
             'specialty' => $validated['specialty'] ?? null,
@@ -56,6 +83,19 @@ class CatalogController extends Controller
             'work_days' => ['required', 'string', 'max:80'],
             'photo' => ['nullable', 'image', 'max:4096'],
             'remove_photo' => ['nullable', 'boolean'],
+            'email' => [
+                'nullable',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($barber->user_id),
+            ],
+            'password' => [
+                'nullable',
+                Rule::requiredIf(fn () => ! empty($request->input('email')) && $barber->user_id === null),
+                'string',
+                'min:6',
+                'max:100',
+            ],
         ]);
 
         $photoPath = $barber->photo_path;
@@ -70,7 +110,32 @@ class CatalogController extends Controller
             $photoPath = $request->file('photo')->store('landing/barbers', 'public');
         }
 
+        $userId = $barber->user_id;
+        if (! empty($validated['email'])) {
+            if ($barber->user) {
+                $userData = [
+                    'name' => $validated['name'],
+                    'email' => $validated['email'],
+                    'role' => User::ROLE_KAPSTER,
+                ];
+                if (! empty($validated['password'])) {
+                    $userData['password'] = Hash::make($validated['password']);
+                }
+                $barber->user->update($userData);
+            } else {
+                $user = User::create([
+                    'name' => $validated['name'],
+                    'email' => $validated['email'],
+                    'password' => Hash::make($validated['password']),
+                    'role' => User::ROLE_KAPSTER,
+                    'email_verified_at' => now(),
+                ]);
+                $userId = $user->id;
+            }
+        }
+
         $barber->update([
+            'user_id' => $userId,
             'name' => $validated['name'],
             'role' => $validated['role'],
             'specialty' => $validated['specialty'] ?? null,
@@ -96,8 +161,13 @@ class CatalogController extends Controller
             return back()->with('error', "Kapster {$barber->name} tidak dapat dihapus karena sudah memiliki riwayat booking. Gunakan tombol Nonaktifkan.");
         }
 
+        $linkedUser = $barber->user;
         $this->deleteStoredFile($barber->photo_path);
         $barber->delete();
+
+        if ($linkedUser && $linkedUser->isKapster()) {
+            $linkedUser->delete();
+        }
 
         return back()->with('success', 'Kapster berhasil dihapus.');
     }

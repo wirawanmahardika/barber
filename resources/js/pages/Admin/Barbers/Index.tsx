@@ -1,5 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import { Lock, Pencil, Plus, Power, Trash2, Upload } from 'lucide-react';
+import { KeyRound, Lock, Pencil, Plus, Power, Trash2, Upload } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { AdminLayout } from '@/components/barber/AdminLayout';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -23,6 +23,8 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
         experience: string;
         work_days: string;
         photo: File | null;
+        email: string;
+        password: string;
     }>({
         name: '',
         role: 'Senior Barber',
@@ -30,6 +32,8 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
         experience: '4 Tahun',
         work_days: 'Senin - Minggu',
         photo: null,
+        email: '',
+        password: '',
     });
 
     const editForm = useForm<{
@@ -40,6 +44,8 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
         work_days: string;
         photo: File | null;
         remove_photo: boolean;
+        email: string;
+        password: string;
     }>({
         name: '',
         role: '',
@@ -48,6 +54,8 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
         work_days: '',
         photo: null,
         remove_photo: false,
+        email: '',
+        password: '',
     });
 
     useEffect(() => {
@@ -76,7 +84,7 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
             forceFormData: true,
             preserveScroll: true,
             onSuccess: () => {
-                createForm.reset('name', 'specialty', 'photo');
+                createForm.reset('name', 'specialty', 'photo', 'email', 'password');
                 setCreateModalOpen(false);
             },
         });
@@ -91,6 +99,8 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
             work_days: barber.work_days,
             photo: null,
             remove_photo: false,
+            email: barber.login_email ?? '',
+            password: '',
         });
         setEditing(barber);
     };
@@ -210,6 +220,32 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
                                     <p className="text-xs text-rose-400">{createForm.errors.photo}</p>
                                 )}
                             </div>
+                            <div className="space-y-2 rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
+                                <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-400">
+                                    <KeyRound className="size-3.5" />
+                                    Akun Login Panel Kapster (Opsional)
+                                </p>
+                                <input
+                                    type="email"
+                                    value={createForm.data.email}
+                                    onChange={(e) => createForm.setData('email', e.target.value)}
+                                    placeholder="Email login kapster"
+                                    className="min-h-10 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-stone-100"
+                                />
+                                {createForm.errors.email && (
+                                    <p className="text-xs text-rose-400">{createForm.errors.email}</p>
+                                )}
+                                <input
+                                    type="password"
+                                    value={createForm.data.password}
+                                    onChange={(e) => createForm.setData('password', e.target.value)}
+                                    placeholder="Password login (min. 6 karakter)"
+                                    className="min-h-10 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-stone-100"
+                                />
+                                {createForm.errors.password && (
+                                    <p className="text-xs text-rose-400">{createForm.errors.password}</p>
+                                )}
+                            </div>
                             <button
                                 type="submit"
                                 disabled={createForm.processing}
@@ -262,6 +298,14 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
                                         <p>Spesialisasi: {item.specialty || '-'}</p>
                                         <p>
                                             {item.experience} · {item.work_days} · {item.bookings_count ?? 0} booking
+                                        </p>
+                                        <p className="flex items-center gap-1.5 text-[11px]">
+                                            <KeyRound className="size-3 text-amber-400" />
+                                            {item.login_email ? (
+                                                <span className="text-zinc-300">{item.login_email}</span>
+                                            ) : (
+                                                <span className="text-zinc-500">Belum ada akun login panel</span>
+                                            )}
                                         </p>
                                     </div>
 
@@ -336,6 +380,14 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
                                                         </p>
                                                         <p className="text-xs text-zinc-500">
                                                             {item.experience} · {item.bookings_count ?? 0} booking
+                                                        </p>
+                                                        <p className="mt-0.5 flex items-center gap-1 text-[11px]">
+                                                            <KeyRound className="size-3 text-amber-400" />
+                                                            {item.login_email ? (
+                                                                <span className="text-zinc-300">{item.login_email}</span>
+                                                            ) : (
+                                                                <span className="text-zinc-500">Belum ada akun login</span>
+                                                            )}
                                                         </p>
                                                     </div>
                                                 </div>
@@ -467,6 +519,32 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
                                 className="block w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-amber-500/15 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-amber-300"
                             />
                         </div>
+                        <div className="space-y-2 rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
+                            <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-400">
+                                <KeyRound className="size-3.5" />
+                                Akun Login Panel Kapster (Opsional)
+                            </p>
+                            <input
+                                type="email"
+                                value={createForm.data.email}
+                                onChange={(e) => createForm.setData('email', e.target.value)}
+                                placeholder="Email login kapster"
+                                className="min-h-10 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-stone-100"
+                            />
+                            {createForm.errors.email && (
+                                <p className="text-xs text-rose-400">{createForm.errors.email}</p>
+                            )}
+                            <input
+                                type="password"
+                                value={createForm.data.password}
+                                onChange={(e) => createForm.setData('password', e.target.value)}
+                                placeholder="Password login (min. 6 karakter)"
+                                className="min-h-10 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-stone-100"
+                            />
+                            {createForm.errors.password && (
+                                <p className="text-xs text-rose-400">{createForm.errors.password}</p>
+                            )}
+                        </div>
                         <button
                             type="submit"
                             disabled={createForm.processing}
@@ -569,6 +647,42 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
                             {editForm.errors.photo && (
                                 <p className="text-xs text-rose-400">{editForm.errors.photo}</p>
                             )}
+                        </div>
+                        <div className="space-y-2 rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
+                            <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-400">
+                                <KeyRound className="size-3.5" />
+                                Akun Login Panel Kapster
+                            </p>
+                            <div>
+                                <label className="mb-1 block text-[11px] text-zinc-400">Email Login</label>
+                                <input
+                                    type="email"
+                                    value={editForm.data.email}
+                                    onChange={(e) => editForm.setData('email', e.target.value)}
+                                    placeholder="kapster@karsabarber.id"
+                                    className="min-h-10 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-stone-100"
+                                />
+                                {editForm.errors.email && (
+                                    <p className="mt-1 text-xs text-rose-400">{editForm.errors.email}</p>
+                                )}
+                            </div>
+                            <div>
+                                <label className="mb-1 block text-[11px] text-zinc-400">
+                                    {editing?.login_email
+                                        ? 'Password Baru (kosongkan jika tidak ingin ubah)'
+                                        : 'Password Login (min. 6 karakter)'}
+                                </label>
+                                <input
+                                    type="password"
+                                    value={editForm.data.password}
+                                    onChange={(e) => editForm.setData('password', e.target.value)}
+                                    placeholder="••••••••"
+                                    className="min-h-10 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-stone-100"
+                                />
+                                {editForm.errors.password && (
+                                    <p className="mt-1 text-xs text-rose-400">{editForm.errors.password}</p>
+                                )}
+                            </div>
                         </div>
                         <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                             <button

@@ -75,6 +75,8 @@ export interface SharedProps {
             id: number;
             name: string;
             email: string;
+            role?: 'admin' | 'kapster';
+            barber_id?: number | null;
         } | null;
     };
     barber: BarberProfile;
@@ -122,6 +124,7 @@ export interface BarberItem {
     photo_url?: string | null;
     is_active?: boolean;
     bookings_count?: number;
+    login_email?: string | null;
 }
 
 export type BookingStatus = 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled';
