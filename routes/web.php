@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/cek-jadwal', [PublicController::class, 'checkSchedule'])->name('schedule.check');
+Route::get('/cek-jadwal/ketersediaan', [PublicController::class, 'availability'])->name('schedule.availability');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

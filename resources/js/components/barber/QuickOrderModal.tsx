@@ -10,6 +10,8 @@ interface QuickOrderModalProps {
     onOpenChange: (open: boolean) => void;
     barbers: BarberItem[];
     initialBarberId?: number | null;
+    initialDate?: string | null;
+    initialTime?: string | null;
 }
 
 export function QuickOrderModal({
@@ -17,6 +19,8 @@ export function QuickOrderModal({
     onOpenChange,
     barbers,
     initialBarberId = null,
+    initialDate = null,
+    initialTime = null,
 }: QuickOrderModalProps) {
     const { barber, landing } = usePage<SharedProps>().props;
     const { theme } = usePublicTheme(landing?.appearance?.theme ?? 'dark');
@@ -24,15 +28,17 @@ export function QuickOrderModal({
 
     const [customerName, setCustomerName] = useState('');
     const [barberId, setBarberId] = useState<string>(initialBarberId ? String(initialBarberId) : '');
-    const [date, setDate] = useState(todayIso);
-    const [time, setTime] = useState('14:00');
+    const [date, setDate] = useState(initialDate || todayIso);
+    const [time, setTime] = useState(initialTime || '14:00');
     const [notes, setNotes] = useState('');
 
     useEffect(() => {
-        if (initialBarberId) {
-            setBarberId(String(initialBarberId));
+        if (open) {
+            setBarberId(initialBarberId ? String(initialBarberId) : '');
+            if (initialDate) setDate(initialDate);
+            if (initialTime) setTime(initialTime);
         }
-    }, [initialBarberId]);
+    }, [open, initialBarberId, initialDate, initialTime]);
 
     const selectedBarber = useMemo(
         () => barbers.find((b) => String(b.id) === barberId),

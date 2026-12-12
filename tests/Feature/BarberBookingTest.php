@@ -119,3 +119,40 @@ test('admin can edit, toggle active, and cannot delete barbers with booking hist
     $this->actingAs($admin)->delete(route('admin.barbers.destroy', $barber))->assertSessionHas('error');
     expect(Barber::find($barber->id))->not->toBeNull();
 });
+
+test('client can check barber availability for a specific date and time', function () {
+    $barberA = Barber::create(['name' => 'Raka Pratama', 'role' => 'Master Barber']);
+    $barberB = Barber::create(['name' => 'Dimas Nugraha', 'role' => 'Senior Barber']);
+
+    $tomorrow = today()->addDay()->toDateString();
+
+    Booking::create([
+        'booking_code' => 'BRB-AVAIL-001',
+        'customer_name' => 'Andi',
+        'customer_phone' => '081200001111',
+        'barber_id' => $barberA->id,
+        'booking_date' => $tomorrow,
+        'start_time' => '14:00',
+        'end_time' => '14:45',
+        'duration_minutes' => 45,
+        'status' => 'confirmed',
+    ]);
+
+    $response = $this->getJson(route('schedule.availability', [
+        'date' => $tomorrow,
+        'time' => '14:00',
+    ]));
+
+    $response->assertOk()
+        ->assertJsonPath('date', $tomorrow)
+        ->assertJsonPath('requested_time', '14:00');
+
+    $barbers = collect($response->json('barbers'));
+    $raka = $barbers->firstWhere('id', $barberA->id);
+    $dimas = $barbers->firstWhere('id', $barberB->id);
+
+    expect($raka['requested_check']['available'])->toBeFalse();
+    expect($raka['requested_check']['reason'])->toBe('booked');
+    expect($dimas['requested_check']['available'])->toBeTrue();
+    expect($dimas['requested_check']['reason'])->toBe('available');
+});

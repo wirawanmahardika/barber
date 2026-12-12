@@ -345,14 +345,21 @@ export default function Home({
                                         </div>
                                     </div>
 
-                                    <div className="px-5 pb-5 sm:px-6 sm:pb-6">
+                                    <div className="grid grid-cols-2 gap-2 px-5 pb-5 sm:px-6 sm:pb-6">
+                                        <Link
+                                            href={`/cek-jadwal?barber_id=${item.id}#ketersediaan`}
+                                            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-(--lp-border) bg-(--lp-surface-elevated) px-3 py-2 text-xs font-semibold text-(--lp-text) transition hover:border-(--lp-accent-border) hover:text-(--lp-accent-text)"
+                                        >
+                                            <Clock className="size-3.5 text-(--lp-accent-text)" />
+                                            Cek Slot
+                                        </Link>
                                         <button
                                             type="button"
                                             onClick={() => openOrderWithBarber(item.id)}
-                                            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-(--lp-accent-border) bg-(--lp-accent-soft) px-4 py-2 text-xs font-semibold text-(--lp-accent-text) transition hover:bg-(--lp-accent) hover:text-(--lp-accent-fg)"
+                                            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-(--lp-accent-border) bg-(--lp-accent-soft) px-3 py-2 text-xs font-semibold text-(--lp-accent-text) transition hover:bg-(--lp-accent) hover:text-(--lp-accent-fg)"
                                         >
                                             <MessageCircle className="size-3.5" />
-                                            Booking dengan {item.name.split(' ')[0]}
+                                            Booking
                                         </button>
                                     </div>
                                 </div>

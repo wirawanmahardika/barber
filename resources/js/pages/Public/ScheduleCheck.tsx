@@ -9,10 +9,17 @@ import {
     User,
     XCircle,
 } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { BarberAvailabilityChecker } from '@/components/barber/BarberAvailabilityChecker';
 import { PublicLayout } from '@/components/barber/PublicLayout';
-import { type SharedProps, statusBadgeStyle } from '@/types/barber';
+import { QuickOrderModal } from '@/components/barber/QuickOrderModal';
+import {
+    type AvailabilityPayload,
+    type BarberItem,
+    type SharedProps,
+    statusBadgeStyle,
+} from '@/types/barber';
 
 interface ScheduleResult {
     id: number;
@@ -48,6 +55,8 @@ interface ScheduleCheckProps {
     results: ScheduleResult[];
     todaySchedule: TodayBoardItem[];
     todayLabel: string;
+    initialAvailability: AvailabilityPayload;
+    initialBarberId: number | null;
 }
 
 const STEPS = [
@@ -111,9 +120,40 @@ export default function ScheduleCheck({
     results,
     todaySchedule,
     todayLabel,
+    initialAvailability,
+    initialBarberId,
 }: ScheduleCheckProps) {
     const { barber } = usePage<SharedProps>().props;
     const [searchInput, setSearchInput] = useState(query);
+    const [orderModalOpen, setOrderModalOpen] = useState(false);
+    const [orderSelection, setOrderSelection] = useState<{
+        barberId: number | null;
+        date: string | null;
+        time: string | null;
+    }>({ barberId: null, date: null, time: null });
+
+    const barberOptions = useMemo<BarberItem[]>(
+        () =>
+            initialAvailability.barbers.map((b) => ({
+                id: b.id,
+                name: b.name,
+                role: b.role,
+                specialty: b.specialty,
+                experience: b.experience,
+                work_days: b.work_days,
+                photo_url: b.photo_url,
+            })),
+        [initialAvailability.barbers],
+    );
+
+    const openOrderModal = (selection?: { barberId: number; date: string; time: string }) => {
+        setOrderSelection({
+            barberId: selection?.barberId ?? null,
+            date: selection?.date ?? null,
+            time: selection?.time ?? null,
+        });
+        setOrderModalOpen(true);
+    };
 
     const submitSearch = (e: FormEvent) => {
         e.preventDefault();
@@ -130,7 +170,7 @@ export default function ScheduleCheck({
     };
 
     return (
-        <PublicLayout>
+        <PublicLayout onOpenQuickOrder={() => openOrderModal()}>
             <Head title={`Cek Jadwal — ${barber.full_name}`} />
 
             <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
@@ -257,6 +297,15 @@ export default function ScheduleCheck({
                     </div>
                 )}
 
+                {/* Barber Availability Checker */}
+                <div className="mt-10 sm:mt-12">
+                    <BarberAvailabilityChecker
+                        initialData={initialAvailability}
+                        initialBarberId={initialBarberId}
+                        onSelectSlot={(selection) => openOrderModal(selection)}
+                    />
+                </div>
+
                 {/* Daily Live Queue Board */}
                 <div className="mt-10 sm:mt-12">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -352,6 +401,15 @@ export default function ScheduleCheck({
                     </div>
                 </div>
             </section>
+
+            <QuickOrderModal
+                open={orderModalOpen}
+                onOpenChange={setOrderModalOpen}
+                barbers={barberOptions}
+                initialBarberId={orderSelection.barberId}
+                initialDate={orderSelection.date}
+                initialTime={orderSelection.time}
+            />
         </PublicLayout>
     );
 }

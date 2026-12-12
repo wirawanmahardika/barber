@@ -147,6 +147,54 @@ export interface BookingItem {
     whatsapp_url: string;
 }
 
+export interface AvailabilitySlot {
+    time: string;
+    end_time: string;
+    available: boolean;
+    is_past: boolean;
+    is_booked: boolean;
+}
+
+export interface RequestedSlotCheck {
+    time: string;
+    end_time: string;
+    available: boolean;
+    reason: 'available' | 'booked' | 'outside_hours' | 'past';
+    conflict_range: string | null;
+}
+
+export interface BarberAvailabilityItem {
+    id: number;
+    name: string;
+    role: string;
+    specialty: string | null;
+    experience: string;
+    work_days: string;
+    photo_url: string | null;
+    available_count: number;
+    booked_count: number;
+    booked_ranges: Array<{
+        start_time: string;
+        end_time: string;
+        status_label: string;
+    }>;
+    slots: AvailabilitySlot[];
+    requested_check: RequestedSlotCheck | null;
+}
+
+export interface AvailabilityPayload {
+    date: string;
+    date_formatted: string;
+    today_date: string;
+    tomorrow_date: string;
+    open_time: string;
+    close_time: string;
+    duration_minutes: number;
+    requested_time: string;
+    slot_times: string[];
+    barbers: BarberAvailabilityItem[];
+}
+
 export function statusBadgeStyle(status: string): string {
     switch (status) {
         case 'pending':
