@@ -31,7 +31,7 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
             <FlashToaster />
 
             <header className="sticky top-0 z-40 border-b border-(--lp-border) bg-(--lp-header) backdrop-blur-md">
-                <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+                <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
                     <Link href="/" className="flex items-center gap-2.5 sm:gap-3">
                         <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-(--lp-accent-border) bg-(--lp-accent-soft) text-(--lp-accent-text) sm:size-10">
                             {barber.logo_url ? (
@@ -184,7 +184,7 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
             <main className="grow">{children}</main>
 
             <footer className="border-t border-(--lp-border) bg-(--lp-surface-muted) py-10 text-center text-xs text-(--lp-text-subtle)">
-                <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <p className="font-serif text-base font-bold text-(--lp-text)">{barber.full_name}</p>
                     <p className="mt-1 text-(--lp-text-muted)">
                         {barber.address} · Buka {barber.open_time} – {barber.close_time} WIB

@@ -133,7 +133,7 @@ export default function ScheduleCheck({
         <PublicLayout>
             <Head title={`Cek Jadwal — ${barber.full_name}`} />
 
-            <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
+            <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
                 <div className="text-center">
                     <p className="text-xs font-semibold uppercase tracking-[0.2em] text-(--lp-accent-text)">
                         Live Schedule Lookup

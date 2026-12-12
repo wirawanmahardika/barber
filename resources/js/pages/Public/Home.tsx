@@ -143,9 +143,9 @@ export default function Home({
                     />
                 )}
 
-                <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
+                <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
                     {isBannerLayout ? (
-                        <div className="mx-auto max-w-3xl text-center">
+                        <div className="mx-auto max-w-4xl text-center">
                             {hero.badge_text && (
                                 <span className="inline-flex items-center gap-2 rounded-full border border-(--lp-accent-border) bg-(--lp-accent-soft) px-3.5 py-1 text-xs font-semibold text-(--lp-accent-text)">
                                     <Sparkles className="size-3.5 shrink-0" />
@@ -181,7 +181,7 @@ export default function Home({
                             </div>
 
                             {sections.show_stats && (
-                                <div className="mx-auto mt-8 grid max-w-md grid-cols-3 gap-3 border-t border-(--lp-border) pt-6 sm:gap-4">
+                                <div className="mx-auto mt-8 grid max-w-lg grid-cols-3 gap-3 border-t border-(--lp-border) pt-6 sm:gap-4">
                                     <div>
                                         <p className="font-serif text-xl font-bold text-(--lp-accent-text) sm:text-2xl">
                                             {hero.rating_value}
@@ -204,11 +204,11 @@ export default function Home({
                             )}
 
                             {sections.show_booking_flow && (
-                                <div className="mx-auto mt-10 max-w-2xl text-left">{bookingFlowCard}</div>
+                                <div className="mx-auto mt-10 max-w-3xl text-left">{bookingFlowCard}</div>
                             )}
                         </div>
                     ) : (
-                        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+                        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
                             <div className={sections.show_booking_flow ? 'lg:col-span-7' : 'lg:col-span-9'}>
                                 {hero.badge_text && (
                                     <span className="inline-flex items-center gap-2 rounded-full border border-(--lp-accent-border) bg-(--lp-accent-soft) px-3.5 py-1 text-xs font-semibold text-(--lp-accent-text)">
@@ -277,7 +277,7 @@ export default function Home({
             {/* Barbers Section */}
             {sections.show_barbers && (
                 <section id="kapster" className="border-b border-(--lp-border) bg-(--lp-surface-muted) py-14 sm:py-16">
-                    <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                             <div>
                                 {sectionCopy.barbers_eyebrow && (
@@ -364,7 +364,7 @@ export default function Home({
 
             {/* Gallery & Testimonials */}
             {(sections.show_gallery || sections.show_testimonials) && (
-                <section id="galeri" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+                <section id="galeri" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                         <div>
                             {sectionCopy.gallery_eyebrow && (
@@ -384,7 +384,7 @@ export default function Home({
                     </div>
 
                     {sections.show_gallery && gallery.length > 0 && (
-                        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
                             {gallery.map((g) => (
                                 <div
                                     key={g.id}
@@ -415,7 +415,7 @@ export default function Home({
                     )}
 
                     {sections.show_testimonials && testimonials.length > 0 && (
-                        <div className="mt-10 grid gap-4 md:grid-cols-3">
+                        <div className="mt-10 grid gap-5 md:grid-cols-3 lg:gap-6">
                             {testimonials.map((t) => (
                                 <div
                                     key={t.id}
@@ -440,7 +440,7 @@ export default function Home({
 
             {/* Cek Jadwal CTA */}
             {sections.show_schedule_cta && (
-                <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+                <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
                     <div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-(--lp-accent-border) bg-(--lp-surface) p-6 sm:flex-row sm:items-center sm:p-8">
                         <div>
                             <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--lp-accent-text)">
