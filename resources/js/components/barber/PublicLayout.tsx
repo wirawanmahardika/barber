@@ -1,8 +1,29 @@
 import { Link, usePage } from '@inertiajs/react';
-import { CalendarCheck2, Menu, MessageCircle, Moon, Scissors, ShieldCheck, Sun } from 'lucide-react';
+import {
+    CalendarCheck2,
+    ChevronRight,
+    Clock,
+    Home,
+    Images,
+    MapPin,
+    Menu,
+    MessageCircle,
+    Moon,
+    Scissors,
+    ShieldCheck,
+    Sun,
+    Users,
+} from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { FlashToaster } from '@/components/barber/FlashToaster';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import {
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger,
+} from '@/components/ui/sheet';
 import { usePublicTheme } from '@/hooks/use-barber-theme';
 import { useFavicon } from '@/hooks/use-favicon';
 import type { SharedProps } from '@/types/barber';
@@ -126,65 +147,192 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                             </SheetTrigger>
                             <SheetContent
                                 side="right"
-                                className="landing-theme border-(--lp-border) bg-(--lp-bg) text-(--lp-text)"
+                                className="landing-theme flex w-[86vw] max-w-85 flex-col gap-0 border-(--lp-border) bg-(--lp-bg) p-0 text-(--lp-text) shadow-2xl"
                                 data-theme={theme}
                             >
-                                <SheetHeader>
-                                    <SheetTitle className="text-left font-serif text-xl text-(--lp-accent-text)">
-                                        {barber.full_name}
-                                    </SheetTitle>
+                                {/* Drawer Brand Header */}
+                                <SheetHeader className="border-b border-(--lp-border) bg-(--lp-surface-muted) px-5 pt-5 pb-4 pr-14">
+                                    <div className="flex items-center gap-3">
+                                        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-(--lp-accent-border) bg-(--lp-accent-soft) text-(--lp-accent-text)">
+                                            {barber.logo_url ? (
+                                                <img
+                                                    src={barber.logo_url}
+                                                    alt={barber.name}
+                                                    className="size-full object-cover"
+                                                />
+                                            ) : (
+                                                <Scissors className="size-5" />
+                                            )}
+                                        </span>
+                                        <div className="min-w-0 text-left">
+                                            <SheetTitle className="truncate font-serif text-lg font-bold tracking-wide text-(--lp-text)">
+                                                {barber.name}
+                                            </SheetTitle>
+                                            <SheetDescription className="truncate text-[11px] text-(--lp-text-muted)">
+                                                Buka {barber.open_time} – {barber.close_time} WIB
+                                            </SheetDescription>
+                                        </div>
+                                    </div>
                                 </SheetHeader>
-                                <div className="mt-6 flex flex-col gap-3 text-sm font-medium">
-                                    {showBarbers && (
-                                        <a
-                                            href="/#kapster"
-                                            onClick={() => setMobileOpen(false)}
-                                            className="flex min-h-12 items-center rounded-xl border border-(--lp-border) bg-(--lp-surface) px-4 text-(--lp-text)"
+
+                                {/* Scrollable Drawer Body */}
+                                <div className="flex grow flex-col gap-5 overflow-y-auto px-5 py-5">
+                                    {/* Quick Action CTA */}
+                                    {onOpenQuickOrder ? (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setMobileOpen(false);
+                                                onOpenQuickOrder();
+                                            }}
+                                            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-(--lp-accent) px-4 py-3 text-sm font-bold text-(--lp-accent-fg) shadow-sm transition hover:bg-(--lp-accent-hover)"
                                         >
-                                            Tim Kapster
-                                        </a>
-                                    )}
-                                    {showGallery && (
-                                        <a
-                                            href="/#galeri"
+                                            <MessageCircle className="size-4" />
+                                            <span>Booking via WhatsApp</span>
+                                        </button>
+                                    ) : (
+                                        <Link
+                                            href="/"
                                             onClick={() => setMobileOpen(false)}
-                                            className="flex min-h-12 items-center rounded-xl border border-(--lp-border) bg-(--lp-surface) px-4 text-(--lp-text)"
+                                            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-(--lp-accent) px-4 py-3 text-sm font-bold text-(--lp-accent-fg) shadow-sm transition hover:bg-(--lp-accent-hover)"
                                         >
-                                            Galeri & Testimoni
-                                        </a>
+                                            <MessageCircle className="size-4" />
+                                            <span>Booking via WhatsApp</span>
+                                        </Link>
                                     )}
-                                    <Link
-                                        href="/cek-jadwal"
-                                        onClick={() => setMobileOpen(false)}
-                                        className="flex min-h-12 items-center gap-2 rounded-xl border border-(--lp-accent-border) bg-(--lp-accent-soft) px-4 text-(--lp-accent-text)"
-                                    >
-                                        <CalendarCheck2 className="size-4" />
-                                        Cek Jadwal Saya
-                                    </Link>
+
+                                    {/* Main Navigation Section */}
+                                    <div className="space-y-2">
+                                        <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-(--lp-text-subtle)">
+                                            Menu Utama
+                                        </p>
+                                        <div className="flex flex-col gap-1.5">
+                                            <Link
+                                                href="/"
+                                                onClick={() => setMobileOpen(false)}
+                                                className="group flex min-h-12 items-center justify-between rounded-2xl border border-(--lp-border) bg-(--lp-surface) px-3.5 py-2.5 text-sm font-medium text-(--lp-text) transition hover:border-(--lp-accent-border)"
+                                            >
+                                                <span className="flex items-center gap-3">
+                                                    <span className="flex size-8 items-center justify-center rounded-xl bg-(--lp-surface-muted) text-(--lp-text-muted) transition group-hover:text-(--lp-accent-text)">
+                                                        <Home className="size-4" />
+                                                    </span>
+                                                    <span>Beranda</span>
+                                                </span>
+                                                <ChevronRight className="size-4 text-(--lp-text-subtle) transition group-hover:translate-x-0.5 group-hover:text-(--lp-accent-text)" />
+                                            </Link>
+
+                                            {showBarbers && (
+                                                <a
+                                                    href="/#kapster"
+                                                    onClick={() => setMobileOpen(false)}
+                                                    className="group flex min-h-12 items-center justify-between rounded-2xl border border-(--lp-border) bg-(--lp-surface) px-3.5 py-2.5 text-sm font-medium text-(--lp-text) transition hover:border-(--lp-accent-border)"
+                                                >
+                                                    <span className="flex items-center gap-3">
+                                                        <span className="flex size-8 items-center justify-center rounded-xl bg-(--lp-surface-muted) text-(--lp-text-muted) transition group-hover:text-(--lp-accent-text)">
+                                                            <Users className="size-4" />
+                                                        </span>
+                                                        <span>Tim Kapster</span>
+                                                    </span>
+                                                    <ChevronRight className="size-4 text-(--lp-text-subtle) transition group-hover:translate-x-0.5 group-hover:text-(--lp-accent-text)" />
+                                                </a>
+                                            )}
+
+                                            {showGallery && (
+                                                <a
+                                                    href="/#galeri"
+                                                    onClick={() => setMobileOpen(false)}
+                                                    className="group flex min-h-12 items-center justify-between rounded-2xl border border-(--lp-border) bg-(--lp-surface) px-3.5 py-2.5 text-sm font-medium text-(--lp-text) transition hover:border-(--lp-accent-border)"
+                                                >
+                                                    <span className="flex items-center gap-3">
+                                                        <span className="flex size-8 items-center justify-center rounded-xl bg-(--lp-surface-muted) text-(--lp-text-muted) transition group-hover:text-(--lp-accent-text)">
+                                                            <Images className="size-4" />
+                                                        </span>
+                                                        <span>Galeri & Testimoni</span>
+                                                    </span>
+                                                    <ChevronRight className="size-4 text-(--lp-text-subtle) transition group-hover:translate-x-0.5 group-hover:text-(--lp-accent-text)" />
+                                                </a>
+                                            )}
+
+                                            <Link
+                                                href="/cek-jadwal"
+                                                onClick={() => setMobileOpen(false)}
+                                                className="group flex min-h-12 items-center justify-between rounded-2xl border border-(--lp-accent-border) bg-(--lp-accent-soft) px-3.5 py-2.5 text-sm font-semibold text-(--lp-accent-text) transition hover:bg-(--lp-accent) hover:text-(--lp-accent-fg)"
+                                            >
+                                                <span className="flex items-center gap-3">
+                                                    <span className="flex size-8 items-center justify-center rounded-xl bg-(--lp-accent)/15">
+                                                        <CalendarCheck2 className="size-4" />
+                                                    </span>
+                                                    <span>Cek Jadwal Saya</span>
+                                                </span>
+                                                <ChevronRight className="size-4 transition group-hover:translate-x-0.5" />
+                                            </Link>
+                                        </div>
+                                    </div>
+
+                                    {/* Staff Access Section */}
+                                    <div className="space-y-2">
+                                        <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-(--lp-text-subtle)">
+                                            Akses Staf
+                                        </p>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <Link
+                                                href="/kapster"
+                                                onClick={() => setMobileOpen(false)}
+                                                className="flex flex-col items-start gap-2 rounded-2xl border border-(--lp-border) bg-(--lp-surface) p-3.5 text-xs font-semibold text-(--lp-text) transition hover:border-(--lp-accent-border) hover:text-(--lp-accent-text)"
+                                            >
+                                                <span className="flex size-8 items-center justify-center rounded-xl border border-(--lp-accent-border) bg-(--lp-accent-soft) text-(--lp-accent-text)">
+                                                    <Scissors className="size-4" />
+                                                </span>
+                                                <span>Panel Kapster</span>
+                                            </Link>
+                                            <Link
+                                                href="/admin"
+                                                onClick={() => setMobileOpen(false)}
+                                                className="flex flex-col items-start gap-2 rounded-2xl border border-(--lp-border) bg-(--lp-surface) p-3.5 text-xs font-semibold text-(--lp-text) transition hover:border-(--lp-accent-border) hover:text-(--lp-accent-text)"
+                                            >
+                                                <span className="flex size-8 items-center justify-center rounded-xl bg-(--lp-surface-muted) text-(--lp-text-muted)">
+                                                    <ShieldCheck className="size-4" />
+                                                </span>
+                                                <span>Admin Panel</span>
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Drawer Footer: Theme Toggle & Location */}
+                                <div className="mt-auto space-y-3 border-t border-(--lp-border) bg-(--lp-surface-muted) px-5 py-4">
                                     <button
                                         type="button"
                                         onClick={toggleTheme}
-                                        className="flex min-h-12 items-center gap-2 rounded-xl border border-(--lp-border) bg-(--lp-surface) px-4 text-(--lp-text)"
+                                        className="flex min-h-11 w-full items-center justify-between rounded-xl border border-(--lp-border) bg-(--lp-surface) px-3.5 text-xs font-semibold text-(--lp-text) transition hover:border-(--lp-accent-border)"
                                     >
-                                        {theme === 'dark' ? <Sun className="size-4 text-(--lp-accent-text)" /> : <Moon className="size-4 text-(--lp-accent-text)" />}
-                                        {theme === 'dark' ? 'Ganti ke Light Mode' : 'Ganti ke Dark Mode'}
+                                        <span className="flex items-center gap-2.5">
+                                            {theme === 'dark' ? (
+                                                <Sun className="size-4 text-(--lp-accent-text)" />
+                                            ) : (
+                                                <Moon className="size-4 text-(--lp-accent-text)" />
+                                            )}
+                                            <span>{theme === 'dark' ? 'Mode Gelap' : 'Mode Terang'}</span>
+                                        </span>
+                                        <span className="rounded-full border border-(--lp-border) bg-(--lp-surface-muted) px-2.5 py-0.5 text-[10px] font-medium text-(--lp-text-muted)">
+                                            {theme === 'dark' ? 'Ganti Terang' : 'Ganti Gelap'}
+                                        </span>
                                     </button>
-                                    <Link
-                                        href="/kapster"
-                                        onClick={() => setMobileOpen(false)}
-                                        className="flex min-h-12 items-center gap-2 rounded-xl border border-(--lp-border) bg-(--lp-surface) px-4 text-(--lp-text-muted)"
-                                    >
-                                        <Scissors className="size-4" />
-                                        Panel Kapster
-                                    </Link>
-                                    <Link
-                                        href="/admin"
-                                        onClick={() => setMobileOpen(false)}
-                                        className="flex min-h-12 items-center gap-2 rounded-xl border border-(--lp-border) bg-(--lp-surface) px-4 text-(--lp-text-muted)"
-                                    >
-                                        <ShieldCheck className="size-4" />
-                                        Admin Panel
-                                    </Link>
+
+                                    <div className="space-y-1 text-[11px] text-(--lp-text-muted)">
+                                        <p className="flex items-center gap-1.5">
+                                            <Clock className="size-3.5 shrink-0 text-(--lp-accent-text)" />
+                                            <span>
+                                                Setiap hari · {barber.open_time} – {barber.close_time} WIB
+                                            </span>
+                                        </p>
+                                        {barber.address && (
+                                            <p className="flex items-start gap-1.5">
+                                                <MapPin className="mt-0.5 size-3.5 shrink-0 text-(--lp-accent-text)" />
+                                                <span className="line-clamp-2">{barber.address}</span>
+                                            </p>
+                                        )}
+                                    </div>
                                 </div>
                             </SheetContent>
                         </Sheet>
