@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react';
 import { FlashToaster } from '@/components/barber/FlashToaster';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { usePublicTheme } from '@/hooks/use-barber-theme';
+import { useFavicon } from '@/hooks/use-favicon';
 import type { SharedProps } from '@/types/barber';
 
 interface PublicLayoutProps {
@@ -17,6 +18,7 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
 
     const defaultTheme = landing?.appearance?.theme ?? 'dark';
     const { theme, toggleTheme } = usePublicTheme(defaultTheme);
+    useFavicon(barber.logo_url);
     const sections = landing?.appearance?.sections;
     const showBarbers = sections?.show_barbers ?? true;
     const showGallery = (sections?.show_gallery ?? true) || (sections?.show_testimonials ?? true);

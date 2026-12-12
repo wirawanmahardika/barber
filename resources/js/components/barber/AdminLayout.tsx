@@ -3,6 +3,7 @@ import { CalendarDays, ExternalLink, LogOut, Moon, Palette, Scissors, Sun, Users
 import type { ReactNode } from 'react';
 import { FlashToaster } from '@/components/barber/FlashToaster';
 import { useAdminTheme } from '@/hooks/use-barber-theme';
+import { useFavicon } from '@/hooks/use-favicon';
 import type { SharedProps } from '@/types/barber';
 
 interface AdminLayoutProps {
@@ -13,6 +14,7 @@ interface AdminLayoutProps {
 export function AdminLayout({ children, activeNav }: AdminLayoutProps) {
     const { barber, auth } = usePage<SharedProps>().props;
     const { theme: adminTheme, toggleTheme: toggleAdminTheme } = useAdminTheme('dark');
+    useFavicon(barber.logo_url);
 
     const navItems = [
         { key: 'bookings', label: 'Jadwal', desktopLabel: 'Jadwal Booking', href: '/admin', icon: CalendarDays },
@@ -35,8 +37,16 @@ export function AdminLayout({ children, activeNav }: AdminLayoutProps) {
                 <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
                     <div className="flex min-w-0 items-center gap-5">
                         <Link href="/admin" className="flex min-w-0 items-center gap-2.5">
-                            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-zinc-950">
-                                <Scissors className="size-4" />
+                            <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-amber-500 text-zinc-950">
+                                {barber.logo_url ? (
+                                    <img
+                                        src={barber.logo_url}
+                                        alt={barber.name}
+                                        className="size-full object-cover"
+                                    />
+                                ) : (
+                                    <Scissors className="size-4" />
+                                )}
                             </span>
                             <div className="min-w-0">
                                 <span className="block truncate font-serif text-base font-bold text-stone-100">

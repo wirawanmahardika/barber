@@ -11,8 +11,22 @@
             }
         </style>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        @php
+            $brandLogoUrl = null;
+            try {
+                $brandLogoUrl = app(\App\Services\SiteSettingsService::class)->all()['profile']['logo_url'] ?? null;
+            } catch (\Throwable) {
+                $brandLogoUrl = null;
+            }
+        @endphp
+
+        @if ($brandLogoUrl)
+            <link rel="icon" href="{{ $brandLogoUrl }}">
+            <link rel="apple-touch-icon" href="{{ $brandLogoUrl }}">
+        @else
+            <link rel="icon" href="/favicon.ico" sizes="any">
+            <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        @endif
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
