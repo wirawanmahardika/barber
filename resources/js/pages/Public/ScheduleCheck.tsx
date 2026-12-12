@@ -78,22 +78,22 @@ function StatusStepper({ status }: { status: string }) {
                     <div key={step.key} className="flex flex-col gap-1.5">
                         <div
                             className={`h-1.5 rounded-full transition ${
-                                reached ? 'bg-amber-400' : 'bg-zinc-800'
+                                reached ? 'bg-(--lp-accent)' : 'bg-(--lp-border)'
                             }`}
                         />
                         <div className="flex items-center gap-1 text-[10px] sm:text-[11px]">
                             <CheckCircle2
                                 className={`size-3 shrink-0 ${
-                                    reached ? 'text-amber-400' : 'text-zinc-600'
+                                    reached ? 'text-(--lp-accent-text)' : 'text-(--lp-text-subtle)'
                                 }`}
                             />
                             <span
                                 className={`truncate ${
                                     current
-                                        ? 'font-bold text-amber-300'
+                                        ? 'font-bold text-(--lp-accent-text)'
                                         : reached
-                                          ? 'text-stone-200'
-                                          : 'text-zinc-500'
+                                          ? 'text-(--lp-text)'
+                                          : 'text-(--lp-text-subtle)'
                                 }`}
                             >
                                 {step.label}
@@ -135,14 +135,14 @@ export default function ScheduleCheck({
 
             <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
                 <div className="text-center">
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-400">
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-(--lp-accent-text)">
                         Live Schedule Lookup
                     </p>
-                    <h1 className="mt-2 font-serif text-2xl font-bold text-stone-100 sm:text-4xl">
+                    <h1 className="mt-2 font-serif text-2xl font-bold text-(--lp-text) sm:text-4xl">
                         Cek Jadwal Cukur Anda
                     </h1>
-                    <p className="mx-auto mt-2.5 max-w-xl text-xs text-zinc-400 sm:text-sm">
-                        Masukkan kode booking (contoh: <code className="text-amber-300">BRB-DEMO-002</code>) atau nomor WhatsApp Anda untuk melihat status antrean terkini.
+                    <p className="mx-auto mt-2.5 max-w-xl text-xs text-(--lp-text-muted) sm:text-sm">
+                        Masukkan kode booking (contoh: <code className="text-(--lp-accent-text)">BRB-DEMO-002</code>) atau nomor WhatsApp Anda untuk melihat status antrean terkini.
                     </p>
                 </div>
 
@@ -152,18 +152,18 @@ export default function ScheduleCheck({
                     className="mx-auto mt-7 flex max-w-2xl flex-col gap-2.5 sm:flex-row"
                 >
                     <div className="relative grow">
-                        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-500" />
+                        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-(--lp-text-subtle)" />
                         <input
                             type="text"
                             value={searchInput}
                             onChange={(e) => setSearchInput(e.target.value)}
                             placeholder="Ketik kode booking atau nomor WhatsApp..."
-                            className="min-h-12 w-full rounded-xl border border-zinc-700 bg-zinc-900 py-3 pr-4 pl-10 text-sm text-stone-100 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none"
+                            className="min-h-12 w-full rounded-xl border border-(--lp-border) bg-(--lp-surface) py-3 pr-4 pl-10 text-sm text-(--lp-text) placeholder:text-(--lp-text-subtle) focus:border-(--lp-accent) focus:outline-none"
                         />
                     </div>
                     <button
                         type="submit"
-                        className="min-h-12 shrink-0 rounded-xl bg-amber-500 px-6 py-3 text-sm font-bold text-zinc-950 transition hover:bg-amber-400"
+                        className="min-h-12 shrink-0 rounded-xl bg-(--lp-accent) px-6 py-3 text-sm font-bold text-(--lp-accent-fg) transition hover:bg-(--lp-accent-hover)"
                     >
                         Cari Jadwal
                     </button>
@@ -172,30 +172,30 @@ export default function ScheduleCheck({
                 {/* Search Results */}
                 {query !== '' && (
                     <div className="mt-8 space-y-4">
-                        <h2 className="text-sm font-semibold text-zinc-300">
-                            Hasil Pencarian untuk “<span className="text-amber-400">{query}</span>” ({results.length})
+                        <h2 className="text-sm font-semibold text-(--lp-text-muted)">
+                            Hasil Pencarian untuk “<span className="text-(--lp-accent-text)">{query}</span>” ({results.length})
                         </h2>
 
                         {results.length === 0 ? (
-                            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-8 text-center text-sm text-zinc-400">
+                            <div className="rounded-2xl border border-(--lp-border) bg-(--lp-surface) p-8 text-center text-sm text-(--lp-text-muted)">
                                 Jadwal tidak ditemukan. Pastikan kode booking atau nomor WhatsApp sudah benar.
                             </div>
                         ) : (
                             results.map((item) => (
                                 <div
                                     key={item.id}
-                                    className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-5 shadow-lg sm:p-6"
+                                    className="rounded-2xl border border-(--lp-border) bg-(--lp-surface) p-5 shadow-lg sm:p-6"
                                 >
                                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                                         <div>
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <span className="font-mono text-sm font-bold text-amber-400">
+                                                <span className="font-mono text-sm font-bold text-(--lp-accent-text)">
                                                     {item.booking_code}
                                                 </span>
                                                 <button
                                                     type="button"
                                                     onClick={() => copyCode(item.booking_code)}
-                                                    className="inline-flex min-h-7 items-center gap-1 rounded-md border border-zinc-700 px-2 py-0.5 text-[11px] text-zinc-300 hover:border-amber-500/50 hover:text-amber-300"
+                                                    className="inline-flex min-h-7 items-center gap-1 rounded-md border border-(--lp-border) px-2 py-0.5 text-[11px] text-(--lp-text-muted) hover:border-(--lp-accent-border) hover:text-(--lp-accent-text)"
                                                 >
                                                     <Copy className="size-3" />
                                                     Salin
@@ -206,7 +206,7 @@ export default function ScheduleCheck({
                                                     {item.status_label}
                                                 </span>
                                             </div>
-                                            <h3 className="mt-2 font-serif text-xl font-bold text-stone-100 sm:text-2xl">
+                                            <h3 className="mt-2 font-serif text-xl font-bold text-(--lp-text) sm:text-2xl">
                                                 {item.customer_name}
                                             </h3>
                                         </div>
@@ -215,38 +215,38 @@ export default function ScheduleCheck({
                                             href={item.reschedule_url}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
+                                            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-xs font-semibold text-emerald-500 transition hover:bg-emerald-500/20"
                                         >
                                             <MessageCircle className="size-4" />
                                             Minta Reschedule via WA
                                         </a>
                                     </div>
 
-                                    <div className="mt-4 grid gap-3 rounded-xl border border-zinc-800/80 bg-zinc-950/70 p-4 text-sm sm:grid-cols-2">
+                                    <div className="mt-4 grid gap-3 rounded-xl border border-(--lp-border) bg-(--lp-surface-elevated) p-4 text-sm sm:grid-cols-2">
                                         <div className="flex items-center gap-2.5">
-                                            <Calendar className="size-4 shrink-0 text-amber-400" />
+                                            <Calendar className="size-4 shrink-0 text-(--lp-accent-text)" />
                                             <div>
-                                                <p className="text-[11px] text-zinc-500">Tanggal & Jam</p>
-                                                <p className="font-medium text-stone-100">
+                                                <p className="text-[11px] text-(--lp-text-subtle)">Tanggal & Jam</p>
+                                                <p className="font-medium text-(--lp-text)">
                                                     {item.booking_date_formatted} · {item.start_time} - {item.end_time} WIB
                                                 </p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-2.5">
-                                            <User className="size-4 shrink-0 text-amber-400" />
+                                            <User className="size-4 shrink-0 text-(--lp-accent-text)" />
                                             <div>
-                                                <p className="text-[11px] text-zinc-500">Kapster</p>
-                                                <p className="font-medium text-stone-100">
+                                                <p className="text-[11px] text-(--lp-text-subtle)">Kapster</p>
+                                                <p className="font-medium text-(--lp-text)">
                                                     {item.barber_name}{' '}
-                                                    <span className="text-xs text-zinc-400">({item.duration_minutes} mnt)</span>
+                                                    <span className="text-xs text-(--lp-text-muted)">({item.duration_minutes} mnt)</span>
                                                 </p>
                                             </div>
                                         </div>
                                     </div>
 
                                     {item.notes && (
-                                        <p className="mt-3 text-xs text-zinc-400">
-                                            Catatan: <span className="text-stone-200">{item.notes}</span>
+                                        <p className="mt-3 text-xs text-(--lp-text-muted)">
+                                            Catatan: <span className="text-(--lp-text)">{item.notes}</span>
                                         </p>
                                     )}
 
@@ -261,14 +261,14 @@ export default function ScheduleCheck({
                 <div className="mt-10 sm:mt-12">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h2 className="font-serif text-xl font-bold text-stone-100 sm:text-2xl">
+                            <h2 className="font-serif text-xl font-bold text-(--lp-text) sm:text-2xl">
                                 Papan Antrean Hari Ini
                             </h2>
-                            <p className="text-xs text-zinc-400">
+                            <p className="text-xs text-(--lp-text-muted)">
                                 {todayLabel} · Nama klien disamarkan demi privasi.
                             </p>
                         </div>
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-500">
                             <span className="size-2 rounded-full bg-emerald-400" />
                             {todaySchedule.length} Jadwal Aktif
                         </span>
@@ -277,24 +277,24 @@ export default function ScheduleCheck({
                     {/* Mobile Cards */}
                     <div className="mt-4 space-y-2.5 md:hidden">
                         {todaySchedule.length === 0 ? (
-                            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-8 text-center text-sm text-zinc-500">
+                            <div className="rounded-2xl border border-(--lp-border) bg-(--lp-surface) p-8 text-center text-sm text-(--lp-text-subtle)">
                                 Belum ada antrean terjadwal hari ini.
                             </div>
                         ) : (
                             todaySchedule.map((row) => (
                                 <div
                                     key={row.id}
-                                    className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4"
+                                    className="flex items-center justify-between gap-3 rounded-2xl border border-(--lp-border) bg-(--lp-surface) p-4"
                                 >
                                     <div className="min-w-0">
-                                        <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-amber-400">
+                                        <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-(--lp-accent-text)">
                                             <Clock className="size-3.5 shrink-0" />
                                             {row.start_time} - {row.end_time} WIB
                                         </div>
-                                        <p className="mt-1 truncate text-sm font-semibold text-stone-100">
+                                        <p className="mt-1 truncate text-sm font-semibold text-(--lp-text)">
                                             {row.masked_name}
                                         </p>
-                                        <p className="text-xs text-zinc-400">Kapster: {row.barber_name}</p>
+                                        <p className="text-xs text-(--lp-text-muted)">Kapster: {row.barber_name}</p>
                                     </div>
                                     <span
                                         className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${statusBadgeStyle(row.status)}`}
@@ -307,9 +307,9 @@ export default function ScheduleCheck({
                     </div>
 
                     {/* Desktop Table */}
-                    <div className="mt-4 hidden overflow-x-auto rounded-2xl border border-zinc-800 bg-zinc-900/50 md:block">
+                    <div className="mt-4 hidden overflow-x-auto rounded-2xl border border-(--lp-border) bg-(--lp-surface) md:block">
                         <table className="w-full text-left text-sm">
-                            <thead className="border-b border-zinc-800 bg-zinc-900 text-xs uppercase text-zinc-400">
+                            <thead className="border-b border-(--lp-border) bg-(--lp-surface-muted) text-xs uppercase text-(--lp-text-muted)">
                                 <tr>
                                     <th className="px-4 py-3">Jam</th>
                                     <th className="px-4 py-3">Klien</th>
@@ -317,26 +317,26 @@ export default function ScheduleCheck({
                                     <th className="px-4 py-3 text-right">Status</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-zinc-800/80">
+                            <tbody className="divide-y divide-(--lp-border)">
                                 {todaySchedule.length === 0 ? (
                                     <tr>
-                                        <td colSpan={4} className="px-4 py-10 text-center text-sm text-zinc-500">
+                                        <td colSpan={4} className="px-4 py-10 text-center text-sm text-(--lp-text-subtle)">
                                             Belum ada antrean terjadwal hari ini.
                                         </td>
                                     </tr>
                                 ) : (
                                     todaySchedule.map((row) => (
-                                        <tr key={row.id} className="hover:bg-zinc-900/60">
-                                            <td className="px-4 py-3.5 font-mono text-xs font-semibold text-amber-400">
+                                        <tr key={row.id} className="hover:bg-(--lp-surface-muted)">
+                                            <td className="px-4 py-3.5 font-mono text-xs font-semibold text-(--lp-accent-text)">
                                                 <span className="inline-flex items-center gap-1.5">
                                                     <Clock className="size-3.5" />
                                                     {row.start_time} - {row.end_time}
                                                 </span>
                                             </td>
-                                            <td className="px-4 py-3.5 font-medium text-stone-100">
+                                            <td className="px-4 py-3.5 font-medium text-(--lp-text)">
                                                 {row.masked_name}
                                             </td>
-                                            <td className="px-4 py-3.5 text-stone-200">{row.barber_name}</td>
+                                            <td className="px-4 py-3.5 text-(--lp-text-muted)">{row.barber_name}</td>
                                             <td className="px-4 py-3.5 text-right">
                                                 <span
                                                     className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadgeStyle(row.status)}`}

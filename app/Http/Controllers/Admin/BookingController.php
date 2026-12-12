@@ -222,8 +222,9 @@ class BookingController extends Controller
         string $status,
         ?int $ignoreBookingId = null,
     ): void {
-        $openTime = (string) config('barber.open_time', '10:00');
-        $closeTime = (string) config('barber.close_time', '21:00');
+        $profile = app(\App\Services\SiteSettingsService::class)->profile();
+        $openTime = (string) ($profile['open_time'] ?? config('barber.open_time', '10:00'));
+        $closeTime = (string) ($profile['close_time'] ?? config('barber.close_time', '21:00'));
 
         if ($startTime < $openTime || $endTime > $closeTime || $endTime <= $startTime) {
             throw ValidationException::withMessages([

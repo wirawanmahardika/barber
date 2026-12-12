@@ -2,11 +2,16 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\SiteSettingsService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
+    public function __construct(
+        private readonly SiteSettingsService $siteSettings
+    ) {}
+
     /**
      * The root template that's loaded on the first page visit.
      *
@@ -35,9 +40,12 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $settings = $this->siteSettings->all();
+        $profile = $settings['profile'];
+
         return [
             ...parent::share($request),
-            'name' => config('barber.full_name', config('app.name')),
+            'name' => $profile['full_name'] ?: config('app.name'),
             'auth' => [
                 'user' => $request->user() ? [
                     'id' => $request->user()->id,
@@ -46,15 +54,21 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
             'barber' => [
-                'name' => config('barber.name'),
-                'full_name' => config('barber.full_name'),
-                'tagline' => config('barber.tagline'),
-                'description' => config('barber.description'),
-                'whatsapp' => config('barber.whatsapp'),
-                'address' => config('barber.address'),
-                'maps_url' => config('barber.maps_url'),
-                'open_time' => config('barber.open_time'),
-                'close_time' => config('barber.close_time'),
+                'name' => $profile['name'],
+                'full_name' => $profile['full_name'],
+                'tagline' => $profile['tagline'],
+                'description' => $profile['description'],
+                'whatsapp' => $profile['whatsapp'],
+                'address' => $profile['address'],
+                'maps_url' => $profile['maps_url'],
+                'open_time' => $profile['open_time'],
+                'close_time' => $profile['close_time'],
+                'logo_url' => $profile['logo_url'],
+                'hero_image_url' => $profile['hero_image_url'],
+            ],
+            'landing' => [
+                'hero' => $settings['hero'],
+                'appearance' => $settings['appearance'],
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

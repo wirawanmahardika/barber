@@ -87,7 +87,8 @@ class Booking extends Model
         $phone = self::normalizePhone($this->customer_phone);
         $dateText = $this->booking_date->translatedFormat('d M Y');
         $barberName = $this->barber?->name ?? 'Kapster';
-        $shopName = config('barber.full_name');
+        $profile = app(\App\Services\SiteSettingsService::class)->profile();
+        $shopName = (string) ($profile['full_name'] ?? config('barber.full_name'));
         $checkUrl = route('schedule.check', ['q' => $this->booking_code]);
 
         $message = "Halo {$this->customer_name}, jadwal cukur Anda di {$shopName} sudah tercatat:\n\n"
@@ -103,9 +104,10 @@ class Booking extends Model
 
     public function whatsappRescheduleUrl(): string
     {
-        $shopPhone = self::normalizePhone((string) config('barber.whatsapp', '6281234567890'));
+        $profile = app(\App\Services\SiteSettingsService::class)->profile();
+        $shopPhone = self::normalizePhone((string) ($profile['whatsapp'] ?? config('barber.whatsapp', '6281234567890')));
         $dateText = $this->booking_date->translatedFormat('d M Y');
-        $shopName = config('barber.full_name');
+        $shopName = (string) ($profile['full_name'] ?? config('barber.full_name'));
 
         $message = "Halo Admin {$shopName}, saya ingin mengajukan perubahan jadwal (reschedule):\n\n"
             ."Kode Booking: {$this->booking_code}\n"

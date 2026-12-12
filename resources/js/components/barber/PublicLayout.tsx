@@ -11,40 +11,60 @@ interface PublicLayoutProps {
 }
 
 export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) {
-    const { barber } = usePage<SharedProps>().props;
+    const { barber, landing } = usePage<SharedProps>().props;
     const [mobileOpen, setMobileOpen] = useState(false);
 
+    const theme = landing?.appearance?.theme ?? 'classic-gold';
+    const sections = landing?.appearance?.sections;
+    const showBarbers = sections?.show_barbers ?? true;
+    const showGallery = (sections?.show_gallery ?? true) || (sections?.show_testimonials ?? true);
+
     return (
-        <div className="flex min-h-screen flex-col bg-zinc-950 text-stone-100">
+        <div
+            className="landing-theme flex min-h-screen flex-col bg-(--lp-bg) text-(--lp-text)"
+            data-theme={theme}
+        >
             <FlashToaster />
 
-            <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-950/95 backdrop-blur-md">
+            <header className="sticky top-0 z-40 border-b border-(--lp-border) bg-(--lp-header) backdrop-blur-md">
                 <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
                     <Link href="/" className="flex items-center gap-2.5 sm:gap-3">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-400 sm:size-10">
-                            <Scissors className="size-4 sm:size-5" />
+                        <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-(--lp-accent-border) bg-(--lp-accent-soft) text-(--lp-accent-text) sm:size-10">
+                            {barber.logo_url ? (
+                                <img
+                                    src={barber.logo_url}
+                                    alt={barber.name}
+                                    className="size-full object-cover"
+                                />
+                            ) : (
+                                <Scissors className="size-4 sm:size-5" />
+                            )}
                         </span>
                         <div className="min-w-0">
-                            <p className="truncate font-serif text-base font-bold tracking-wider text-stone-100 sm:text-lg">
+                            <p className="truncate font-serif text-base font-bold tracking-wider text-(--lp-text) sm:text-lg">
                                 {barber.name}
                             </p>
-                            <p className="text-[10px] uppercase tracking-[0.2em] text-zinc-400 sm:text-[11px]">
+                            <p className="text-[10px] uppercase tracking-[0.2em] text-(--lp-text-muted) sm:text-[11px]">
                                 Booking Jadwal
                             </p>
                         </div>
                     </Link>
 
-                    <nav className="hidden items-center gap-7 text-sm font-medium text-zinc-300 md:flex">
-                        <a href="/#kapster" className="transition hover:text-amber-400">
-                            Kapster
-                        </a>
-                        <a href="/#galeri" className="transition hover:text-amber-400">
-                            Galeri
-                        </a>
-                        <Link href="/cek-jadwal" className="transition hover:text-amber-400">
+                    <nav className="hidden items-center gap-7 text-sm font-medium text-(--lp-text-muted) md:flex">
+                        {showBarbers && (
+                            <a href="/#kapster" className="transition hover:text-(--lp-accent-text)">
+                                Kapster
+                            </a>
+                        )}
+                        {showGallery && (
+                            <a href="/#galeri" className="transition hover:text-(--lp-accent-text)">
+                                Galeri
+                            </a>
+                        )}
+                        <Link href="/cek-jadwal" className="transition hover:text-(--lp-accent-text)">
                             Cek Jadwal
                         </Link>
-                        <Link href="/admin" className="text-zinc-500 transition hover:text-stone-200">
+                        <Link href="/admin" className="text-(--lp-text-subtle) transition hover:text-(--lp-text)">
                             Admin
                         </Link>
                     </nav>
@@ -52,7 +72,7 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                     <div className="flex items-center gap-2">
                         <Link
                             href="/cek-jadwal"
-                            className="hidden min-h-10 items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-400 transition hover:bg-amber-500 hover:text-zinc-950 sm:inline-flex"
+                            className="hidden min-h-10 items-center gap-1.5 rounded-xl border border-(--lp-accent-border) bg-(--lp-accent-soft) px-3.5 py-2 text-xs font-semibold text-(--lp-accent-text) transition hover:bg-(--lp-accent) hover:text-(--lp-accent-fg) sm:inline-flex"
                         >
                             <CalendarCheck2 className="size-4" />
                             Cek Jadwal
@@ -62,7 +82,7 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                             <button
                                 type="button"
                                 onClick={onOpenQuickOrder}
-                                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-zinc-950 transition hover:bg-amber-400 sm:text-sm"
+                                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-(--lp-accent) px-3.5 py-2 text-xs font-bold text-(--lp-accent-fg) transition hover:bg-(--lp-accent-hover) sm:text-sm"
                             >
                                 <MessageCircle className="size-4" />
                                 <span>Order WA</span>
@@ -70,7 +90,7 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                         ) : (
                             <Link
                                 href="/"
-                                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-zinc-950 transition hover:bg-amber-400 sm:text-sm"
+                                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-(--lp-accent) px-3.5 py-2 text-xs font-bold text-(--lp-accent-fg) transition hover:bg-(--lp-accent-hover) sm:text-sm"
                             >
                                 <MessageCircle className="size-4" />
                                 <span>Order WA</span>
@@ -82,36 +102,44 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                                 <button
                                     type="button"
                                     aria-label="Buka menu navigasi"
-                                    className="inline-flex size-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 md:hidden"
+                                    className="inline-flex size-10 items-center justify-center rounded-xl border border-(--lp-border) bg-(--lp-surface) text-(--lp-text-muted) md:hidden"
                                 >
                                     <Menu className="size-5" />
                                 </button>
                             </SheetTrigger>
-                            <SheetContent side="right" className="border-zinc-800 bg-zinc-950 text-stone-100">
+                            <SheetContent
+                                side="right"
+                                className="landing-theme border-(--lp-border) bg-(--lp-bg) text-(--lp-text)"
+                                data-theme={theme}
+                            >
                                 <SheetHeader>
-                                    <SheetTitle className="font-serif text-left text-xl text-amber-400">
+                                    <SheetTitle className="text-left font-serif text-xl text-(--lp-accent-text)">
                                         {barber.full_name}
                                     </SheetTitle>
                                 </SheetHeader>
                                 <div className="mt-6 flex flex-col gap-3 text-sm font-medium">
-                                    <a
-                                        href="/#kapster"
-                                        onClick={() => setMobileOpen(false)}
-                                        className="flex min-h-12 items-center rounded-xl border border-zinc-800/80 bg-zinc-900/60 px-4 text-stone-200"
-                                    >
-                                        Tim Kapster
-                                    </a>
-                                    <a
-                                        href="/#galeri"
-                                        onClick={() => setMobileOpen(false)}
-                                        className="flex min-h-12 items-center rounded-xl border border-zinc-800/80 bg-zinc-900/60 px-4 text-stone-200"
-                                    >
-                                        Galeri & Testimoni
-                                    </a>
+                                    {showBarbers && (
+                                        <a
+                                            href="/#kapster"
+                                            onClick={() => setMobileOpen(false)}
+                                            className="flex min-h-12 items-center rounded-xl border border-(--lp-border) bg-(--lp-surface) px-4 text-(--lp-text)"
+                                        >
+                                            Tim Kapster
+                                        </a>
+                                    )}
+                                    {showGallery && (
+                                        <a
+                                            href="/#galeri"
+                                            onClick={() => setMobileOpen(false)}
+                                            className="flex min-h-12 items-center rounded-xl border border-(--lp-border) bg-(--lp-surface) px-4 text-(--lp-text)"
+                                        >
+                                            Galeri & Testimoni
+                                        </a>
+                                    )}
                                     <Link
                                         href="/cek-jadwal"
                                         onClick={() => setMobileOpen(false)}
-                                        className="flex min-h-12 items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 text-amber-300"
+                                        className="flex min-h-12 items-center gap-2 rounded-xl border border-(--lp-accent-border) bg-(--lp-accent-soft) px-4 text-(--lp-accent-text)"
                                     >
                                         <CalendarCheck2 className="size-4" />
                                         Cek Jadwal Saya
@@ -119,7 +147,7 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                                     <Link
                                         href="/admin"
                                         onClick={() => setMobileOpen(false)}
-                                        className="flex min-h-12 items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900 px-4 text-zinc-300"
+                                        className="flex min-h-12 items-center gap-2 rounded-xl border border-(--lp-border) bg-(--lp-surface) px-4 text-(--lp-text-muted)"
                                     >
                                         <ShieldCheck className="size-4" />
                                         Admin Panel
@@ -133,10 +161,10 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
 
             <main className="grow">{children}</main>
 
-            <footer className="border-t border-zinc-800 bg-zinc-900/40 py-10 text-center text-xs text-zinc-500">
+            <footer className="border-t border-(--lp-border) bg-(--lp-surface-muted) py-10 text-center text-xs text-(--lp-text-subtle)">
                 <div className="mx-auto max-w-6xl px-4 sm:px-6">
-                    <p className="font-serif text-base font-bold text-stone-200">{barber.full_name}</p>
-                    <p className="mt-1">
+                    <p className="font-serif text-base font-bold text-(--lp-text)">{barber.full_name}</p>
+                    <p className="mt-1 text-(--lp-text-muted)">
                         {barber.address} · Buka {barber.open_time} – {barber.close_time} WIB
                     </p>
                     <p className="mt-4">

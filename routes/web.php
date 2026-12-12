@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AppearanceController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\CatalogController;
@@ -27,6 +28,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/barbers/{barber}', [CatalogController::class, 'updateBarber'])->name('barbers.update');
         Route::patch('/barbers/{barber}/toggle', [CatalogController::class, 'toggleBarber'])->name('barbers.toggle');
         Route::delete('/barbers/{barber}', [CatalogController::class, 'destroyBarber'])->name('barbers.destroy');
+
+        Route::get('/appearance', [AppearanceController::class, 'index'])->name('appearance.index');
+        Route::post('/appearance/profile', [AppearanceController::class, 'updateProfile'])->name('appearance.profile');
+        Route::put('/appearance/theme', [AppearanceController::class, 'updateTheme'])->name('appearance.theme');
+        Route::post('/appearance/gallery', [AppearanceController::class, 'storeGallery'])->name('appearance.gallery.store');
+        Route::post('/appearance/gallery/{id}', [AppearanceController::class, 'updateGallery'])->name('appearance.gallery.update');
+        Route::delete('/appearance/gallery/{id}', [AppearanceController::class, 'destroyGallery'])->name('appearance.gallery.destroy');
+        Route::post('/appearance/testimonials', [AppearanceController::class, 'storeTestimonial'])->name('appearance.testimonials.store');
+        Route::put('/appearance/testimonials/{id}', [AppearanceController::class, 'updateTestimonial'])->name('appearance.testimonials.update');
+        Route::delete('/appearance/testimonials/{id}', [AppearanceController::class, 'destroyTestimonial'])->name('appearance.testimonials.destroy');
+        Route::post('/appearance/reset', [AppearanceController::class, 'reset'])->name('appearance.reset');
     });
 });
 

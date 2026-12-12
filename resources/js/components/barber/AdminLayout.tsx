@@ -1,12 +1,12 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { CalendarDays, ExternalLink, LogOut, Scissors, Users } from 'lucide-react';
+import { CalendarDays, ExternalLink, LogOut, Palette, Scissors, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { FlashToaster } from '@/components/barber/FlashToaster';
 import type { SharedProps } from '@/types/barber';
 
 interface AdminLayoutProps {
     children: ReactNode;
-    activeNav: 'bookings' | 'barbers';
+    activeNav: 'bookings' | 'barbers' | 'appearance';
 }
 
 export function AdminLayout({ children, activeNav }: AdminLayoutProps) {
@@ -15,6 +15,7 @@ export function AdminLayout({ children, activeNav }: AdminLayoutProps) {
     const navItems = [
         { key: 'bookings', label: 'Jadwal', desktopLabel: 'Jadwal Booking', href: '/admin', icon: CalendarDays },
         { key: 'barbers', label: 'Kapster', desktopLabel: 'Kapster', href: '/admin/barbers', icon: Users },
+        { key: 'appearance', label: 'Tampilan', desktopLabel: 'Tampilan', href: '/admin/appearance', icon: Palette },
     ] as const;
 
     const handleLogout = () => {
@@ -91,7 +92,7 @@ export function AdminLayout({ children, activeNav }: AdminLayoutProps) {
                 aria-label="Navigasi Admin Mobile"
                 className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-800 bg-zinc-900/95 px-2 py-2 backdrop-blur-md md:hidden"
             >
-                <div className="mx-auto grid max-w-md grid-cols-3 gap-1">
+                <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
                     {navItems.map((item) => {
                         const Icon = item.icon;
                         const active = activeNav === item.key;

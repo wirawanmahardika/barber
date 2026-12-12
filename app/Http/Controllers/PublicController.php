@@ -4,20 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Models\Barber;
 use App\Models\Booking;
+use App\Services\SiteSettingsService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PublicController extends Controller
 {
+    public function __construct(
+        private readonly SiteSettingsService $siteSettings
+    ) {}
+
     public function home(): Response
     {
         return Inertia::render('Public/Home', [
             'barbers' => Barber::where('is_active', true)
                 ->orderBy('id')
                 ->get(['id', 'name', 'role', 'specialty', 'experience', 'work_days']),
-            'gallery' => config('barber.gallery', []),
-            'testimonials' => config('barber.testimonials', []),
+            'gallery' => $this->siteSettings->gallery(),
+            'testimonials' => $this->siteSettings->testimonials(),
             'todayQueueCount' => Booking::whereDate('booking_date', today())
                 ->where('status', '!=', 'cancelled')
                 ->count(),

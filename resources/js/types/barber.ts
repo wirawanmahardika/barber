@@ -1,3 +1,48 @@
+export type LandingTheme = 'classic-gold' | 'warm-espresso' | 'midnight-emerald' | 'clean-light';
+
+export type HeroLayout = 'split' | 'banner';
+
+export interface LandingSections {
+    show_stats: boolean;
+    show_booking_flow: boolean;
+    show_barbers: boolean;
+    show_gallery: boolean;
+    show_testimonials: boolean;
+    show_schedule_cta: boolean;
+}
+
+export interface LandingHero {
+    badge_text: string;
+    primary_cta_text: string;
+    secondary_cta_text: string;
+    rating_value: string;
+    rating_label: string;
+    layout: HeroLayout;
+}
+
+export interface LandingAppearance {
+    theme: LandingTheme;
+    sections: LandingSections;
+}
+
+export interface GalleryItem {
+    id: string;
+    title: string;
+    category: string;
+    duration: string;
+    caption: string;
+    image_path?: string | null;
+    image_url?: string | null;
+}
+
+export interface TestimonialItem {
+    id: string;
+    name: string;
+    role: string;
+    quote: string;
+    rating: number;
+}
+
 export interface BarberProfile {
     name: string;
     full_name: string;
@@ -8,6 +53,10 @@ export interface BarberProfile {
     maps_url: string;
     open_time: string;
     close_time: string;
+    logo_path?: string | null;
+    logo_url?: string | null;
+    hero_image_path?: string | null;
+    hero_image_url?: string | null;
 }
 
 export interface SharedProps {
@@ -20,6 +69,10 @@ export interface SharedProps {
         } | null;
     };
     barber: BarberProfile;
+    landing: {
+        hero: LandingHero;
+        appearance: LandingAppearance;
+    };
     flash: {
         success: string | null;
         error: string | null;
@@ -27,6 +80,38 @@ export interface SharedProps {
     };
     [key: string]: unknown;
 }
+
+export const THEME_PRESETS: Array<{
+    id: LandingTheme;
+    name: string;
+    description: string;
+    swatches: [string, string, string];
+}> = [
+    {
+        id: 'classic-gold',
+        name: 'Classic Gold',
+        description: 'Gelap elegan dengan aksen emas hangat.',
+        swatches: ['#09090b', '#18181b', '#f59e0b'],
+    },
+    {
+        id: 'warm-espresso',
+        name: 'Warm Espresso',
+        description: 'Nuansa kayu & kopi tua yang klasik.',
+        swatches: ['#14100d', '#241c17', '#e09f4f'],
+    },
+    {
+        id: 'midnight-emerald',
+        name: 'Midnight Emerald',
+        description: 'Modern maskulin dengan aksen emerald.',
+        swatches: ['#07110e', '#10211c', '#10b981'],
+    },
+    {
+        id: 'clean-light',
+        name: 'Clean Light',
+        description: 'Terang minimalis bergaya studio modern.',
+        swatches: ['#fafaf9', '#ffffff', '#b45309'],
+    },
+];
 
 export interface BarberItem {
     id: number;
