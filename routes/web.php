@@ -56,7 +56,3 @@ Route::prefix('kapster')->name('kapster.')->group(function () {
         Route::patch('/tasks/{booking}/status', [KapsterTaskController::class, 'updateStatus'])->name('tasks.status');
     });
 });
-
-Route::redirect('/dashboard', '/admin')->name('dashboard');
-
-require __DIR__.'/settings.php';
