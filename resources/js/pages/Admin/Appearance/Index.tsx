@@ -1,4 +1,4 @@
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     Check,
     ExternalLink,
@@ -16,16 +16,19 @@ import {
     Store,
     Trash2,
     Upload,
+    Users,
 } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { AdminLayout } from '@/components/barber/AdminLayout';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
+    type BarberItem,
     type BarberProfile,
     type GalleryItem,
     type HeroLayout,
     type LandingAppearance,
     type LandingHero,
+    type LandingSectionCopy,
     type LandingSections,
     type LandingTheme,
     THEME_PRESETS,
@@ -36,11 +39,13 @@ interface AppearancePageProps {
     profile: BarberProfile;
     hero: LandingHero;
     appearance: LandingAppearance;
+    sectionCopy: LandingSectionCopy;
+    barbers: BarberItem[];
     gallery: GalleryItem[];
     testimonials: TestimonialItem[];
 }
 
-type ActiveTab = 'brand' | 'theme' | 'gallery' | 'testimonials';
+type ActiveTab = 'brand' | 'theme' | 'barbers' | 'gallery' | 'testimonials';
 
 const SECTION_LABELS: Array<{ key: keyof LandingSections; label: string; desc: string }> = [
     { key: 'show_stats', label: 'Statistik Hero', desc: 'Tampilkan rating, jumlah kapster aktif, dan jadwal hari ini.' },
@@ -55,10 +60,47 @@ export default function AdminAppearanceIndex({
     profile,
     hero,
     appearance,
+    sectionCopy,
+    barbers,
     gallery,
     testimonials,
 }: AppearancePageProps) {
     const [activeTab, setActiveTab] = useState<ActiveTab>('brand');
+
+    // Section Copy Form (Kapster & Inspirasi Gaya headings)
+    const sectionCopyForm = useForm<LandingSectionCopy>({
+        barbers_eyebrow: sectionCopy.barbers_eyebrow,
+        barbers_title: sectionCopy.barbers_title,
+        barbers_subtitle: sectionCopy.barbers_subtitle,
+        gallery_eyebrow: sectionCopy.gallery_eyebrow,
+        gallery_title: sectionCopy.gallery_title,
+        gallery_subtitle: sectionCopy.gallery_subtitle,
+    });
+
+    // Quick Barber Edit (Photo & Info)
+    const [editingBarber, setEditingBarber] = useState<BarberItem | null>(null);
+    const [barberPhotoPreview, setBarberPhotoPreview] = useState<string | null>(null);
+    const barberEditForm = useForm<{
+        name: string;
+        role: string;
+        specialty: string;
+        experience: string;
+        work_days: string;
+        photo: File | null;
+        remove_photo: boolean;
+    }>({
+        name: '',
+        role: '',
+        specialty: '',
+        experience: '',
+        work_days: '',
+        photo: null,
+        remove_photo: false,
+    });
+
+    // Gallery Local Previews
+    const [galleryCreatePreview, setGalleryCreatePreview] = useState<string | null>(null);
+    const [galleryEditPreview, setGalleryEditPreview] = useState<string | null>(null);
 
     // Brand & Hero Form
     const profileForm = useForm<{
@@ -144,6 +186,36 @@ export default function AdminAppearanceIndex({
         remove_image: false,
     });
 
+    useEffect(() => {
+        if (!barberEditForm.data.photo) {
+            setBarberPhotoPreview(null);
+            return;
+        }
+        const url = URL.createObjectURL(barberEditForm.data.photo);
+        setBarberPhotoPreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [barberEditForm.data.photo]);
+
+    useEffect(() => {
+        if (!galleryCreateForm.data.image) {
+            setGalleryCreatePreview(null);
+            return;
+        }
+        const url = URL.createObjectURL(galleryCreateForm.data.image);
+        setGalleryCreatePreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [galleryCreateForm.data.image]);
+
+    useEffect(() => {
+        if (!galleryEditForm.data.image) {
+            setGalleryEditPreview(null);
+            return;
+        }
+        const url = URL.createObjectURL(galleryEditForm.data.image);
+        setGalleryEditPreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [galleryEditForm.data.image]);
+
     // Testimonial Forms
     const [editingTestimonial, setEditingTestimonial] = useState<TestimonialItem | null>(null);
     const testimonialCreateForm = useForm({
@@ -181,6 +253,40 @@ export default function AdminAppearanceIndex({
         e.preventDefault();
         themeForm.put('/admin/appearance/theme', {
             preserveScroll: true,
+        });
+    };
+
+    const submitSectionCopy = (e: FormEvent) => {
+        e.preventDefault();
+        sectionCopyForm.put('/admin/appearance/sections', {
+            preserveScroll: true,
+        });
+    };
+
+    const openEditBarber = (item: BarberItem) => {
+        barberEditForm.setData({
+            name: item.name,
+            role: item.role,
+            specialty: item.specialty ?? '',
+            experience: item.experience,
+            work_days: item.work_days,
+            photo: null,
+            remove_photo: false,
+        });
+        setEditingBarber(item);
+    };
+
+    const submitEditBarber = (e: FormEvent) => {
+        e.preventDefault();
+        if (!editingBarber) return;
+        barberEditForm.transform((data) => ({
+            ...data,
+            _method: 'put',
+        }));
+        barberEditForm.post(`/admin/barbers/${editingBarber.id}`, {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => setEditingBarber(null),
         });
     };
 
@@ -269,7 +375,8 @@ export default function AdminAppearanceIndex({
     const tabs: Array<{ key: ActiveTab; label: string; icon: typeof Store }> = [
         { key: 'brand', label: 'Brand & Hero', icon: Store },
         { key: 'theme', label: 'Tema & Layout', icon: Palette },
-        { key: 'gallery', label: `Galeri (${gallery.length})`, icon: ImageIcon },
+        { key: 'barbers', label: `Kapster (${barbers.length})`, icon: Users },
+        { key: 'gallery', label: `Inspirasi Gaya (${gallery.length})`, icon: ImageIcon },
         { key: 'testimonials', label: `Testimoni (${testimonials.length})`, icon: MessageSquareQuote },
     ];
 
@@ -624,10 +731,10 @@ export default function AdminAppearanceIndex({
                         <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 sm:p-6">
                             <div className="flex items-center gap-2">
                                 <Palette className="size-4 text-amber-400" />
-                                <h2 className="font-serif text-lg font-bold text-stone-100">Preset Tema Warna</h2>
+                                <h2 className="font-serif text-lg font-bold text-stone-100">Tema Default Landing Page</h2>
                             </div>
                             <p className="mt-1 text-xs text-zinc-400">
-                                Pilih palet warna yang otomatis diterapkan pada halaman utama dan halaman Cek Jadwal.
+                                Pilih tema bawaan (Dark atau Light) untuk pengunjung baru. Pengunjung juga dapat mengubah sendiri lewat tombol tema di header.
                             </p>
 
                             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -870,9 +977,200 @@ export default function AdminAppearanceIndex({
                 </form>
             )}
 
-            {/* TAB 3: GALERI GAYA */}
+            {/* TAB 3: KAPSTER */}
+            {activeTab === 'barbers' && (
+                <div className="space-y-6">
+                    <form
+                        onSubmit={submitSectionCopy}
+                        className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 sm:p-6"
+                    >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 className="font-serif text-lg font-bold text-stone-100">Judul Section Kapster</h2>
+                                <p className="text-xs text-zinc-400">
+                                    Sesuaikan label, judul utama, dan subjudul pada bagian Tim Kapster di landing page.
+                                </p>
+                            </div>
+                            <button
+                                type="submit"
+                                disabled={sectionCopyForm.processing}
+                                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-zinc-950 transition hover:bg-amber-400 disabled:opacity-60"
+                            >
+                                <Save className="size-3.5" />
+                                Simpan Teks Section
+                            </button>
+                        </div>
+
+                        <div className="mt-4 grid gap-4 md:grid-cols-3">
+                            <div>
+                                <label className="mb-1 block text-xs text-zinc-400">Label Atas (Eyebrow)</label>
+                                <input
+                                    type="text"
+                                    value={sectionCopyForm.data.barbers_eyebrow}
+                                    onChange={(e) => sectionCopyForm.setData('barbers_eyebrow', e.target.value)}
+                                    placeholder="Master Craftsmen"
+                                    className="min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-stone-100"
+                                />
+                            </div>
+                            <div>
+                                <label className="mb-1 block text-xs text-zinc-400">Judul Utama</label>
+                                <input
+                                    type="text"
+                                    required
+                                    value={sectionCopyForm.data.barbers_title}
+                                    onChange={(e) => sectionCopyForm.setData('barbers_title', e.target.value)}
+                                    placeholder="Pilih Kapster Favorit Anda"
+                                    className="min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-stone-100"
+                                />
+                            </div>
+                            <div>
+                                <label className="mb-1 block text-xs text-zinc-400">Subjudul</label>
+                                <input
+                                    type="text"
+                                    value={sectionCopyForm.data.barbers_subtitle}
+                                    onChange={(e) => sectionCopyForm.setData('barbers_subtitle', e.target.value)}
+                                    placeholder="Klik kapster untuk booking via WA"
+                                    className="min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-stone-100"
+                                />
+                            </div>
+                        </div>
+                    </form>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 className="font-serif text-lg font-bold text-stone-100">Foto & Profil Kapster</h2>
+                            <p className="text-xs text-zinc-400">
+                                Upload foto profil masing-masing kapster agar tampil lebih menarik di landing page.
+                            </p>
+                        </div>
+                        <Link
+                            href="/admin/barbers"
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-stone-200 transition hover:border-amber-500/50 hover:text-amber-300"
+                        >
+                            <Plus className="size-3.5" />
+                            Tambah / Kelola Semua Kapster
+                        </Link>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {barbers.map((item) => (
+                            <div
+                                key={item.id}
+                                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70"
+                            >
+                                <div>
+                                    {item.photo_url ? (
+                                        <img
+                                            src={item.photo_url}
+                                            alt={item.name}
+                                            className="aspect-4/3 w-full border-b border-zinc-800 object-cover"
+                                        />
+                                    ) : (
+                                        <div className="flex aspect-4/3 w-full flex-col items-center justify-center gap-2 border-b border-zinc-800 bg-zinc-950/70 text-zinc-500">
+                                            <span className="flex size-14 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 font-serif text-2xl font-bold text-amber-400">
+                                                {item.name.slice(0, 1)}
+                                            </span>
+                                            <span className="text-[11px]">Belum ada foto</span>
+                                        </div>
+                                    )}
+                                    <div className="p-5">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <h3 className="truncate font-serif text-lg font-bold text-stone-100">
+                                                {item.name}
+                                            </h3>
+                                            <span
+                                                className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                                                    item.is_active
+                                                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                                                        : 'border-zinc-700 bg-zinc-800 text-zinc-400'
+                                                }`}
+                                            >
+                                                {item.is_active ? 'Aktif' : 'Nonaktif'}
+                                            </span>
+                                        </div>
+                                        <p className="text-xs font-medium text-amber-400">{item.role}</p>
+                                        <p className="mt-2 text-xs text-zinc-400">
+                                            {item.specialty || 'Classic & Modern Cut'} · {item.experience}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="border-t border-zinc-800 px-5 py-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => openEditBarber(item)}
+                                        className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 text-xs font-semibold text-amber-300 transition hover:bg-amber-500 hover:text-zinc-950"
+                                    >
+                                        <Upload className="size-3.5" />
+                                        Edit & Upload Foto
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {/* TAB 4: GALERI GAYA */}
             {activeTab === 'gallery' && (
-                <div className="grid gap-6 lg:grid-cols-12">
+                <div className="space-y-6">
+                    <form
+                        onSubmit={submitSectionCopy}
+                        className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 sm:p-6"
+                    >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 className="font-serif text-lg font-bold text-stone-100">Judul Section Inspirasi Gaya</h2>
+                                <p className="text-xs text-zinc-400">
+                                    Kustomisasi judul dan subjudul bagian Galeri / Inspirasi Gaya di landing page.
+                                </p>
+                            </div>
+                            <button
+                                type="submit"
+                                disabled={sectionCopyForm.processing}
+                                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-zinc-950 transition hover:bg-amber-400 disabled:opacity-60"
+                            >
+                                <Save className="size-3.5" />
+                                Simpan Teks Section
+                            </button>
+                        </div>
+
+                        <div className="mt-4 grid gap-4 md:grid-cols-3">
+                            <div>
+                                <label className="mb-1 block text-xs text-zinc-400">Label Atas (Eyebrow)</label>
+                                <input
+                                    type="text"
+                                    value={sectionCopyForm.data.gallery_eyebrow}
+                                    onChange={(e) => sectionCopyForm.setData('gallery_eyebrow', e.target.value)}
+                                    placeholder="Signature Styles"
+                                    className="min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-stone-100"
+                                />
+                            </div>
+                            <div>
+                                <label className="mb-1 block text-xs text-zinc-400">Judul Utama</label>
+                                <input
+                                    type="text"
+                                    required
+                                    value={sectionCopyForm.data.gallery_title}
+                                    onChange={(e) => sectionCopyForm.setData('gallery_title', e.target.value)}
+                                    placeholder="Inspirasi Gaya & Testimoni"
+                                    className="min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-stone-100"
+                                />
+                            </div>
+                            <div>
+                                <label className="mb-1 block text-xs text-zinc-400">Subjudul (Opsional)</label>
+                                <input
+                                    type="text"
+                                    value={sectionCopyForm.data.gallery_subtitle}
+                                    onChange={(e) => sectionCopyForm.setData('gallery_subtitle', e.target.value)}
+                                    placeholder="Lihat berbagai model potongan rambut..."
+                                    className="min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-stone-100"
+                                />
+                            </div>
+                        </div>
+                    </form>
+
+                    <div className="grid gap-6 lg:grid-cols-12">
                     <div className="lg:col-span-4">
                         <form
                             onSubmit={submitCreateGallery}
@@ -931,12 +1229,22 @@ export default function AdminAppearanceIndex({
 
                             <div>
                                 <label className="mb-1 block text-xs text-zinc-400">Foto (Opsional, maks 4 MB)</label>
+                                {galleryCreatePreview && (
+                                    <img
+                                        src={galleryCreatePreview}
+                                        alt="Preview"
+                                        className="mb-2 aspect-4/3 w-full rounded-xl border border-zinc-800 object-cover"
+                                    />
+                                )}
                                 <input
                                     type="file"
                                     accept="image/*"
                                     onChange={(e) => galleryCreateForm.setData('image', e.target.files?.[0] ?? null)}
                                     className="block w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-amber-500/15 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-amber-300"
                                 />
+                                {galleryCreateForm.errors.image && (
+                                    <p className="mt-1 text-xs text-rose-400">{galleryCreateForm.errors.image}</p>
+                                )}
                             </div>
 
                             <button
@@ -963,12 +1271,16 @@ export default function AdminAppearanceIndex({
                                         className="flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70"
                                     >
                                         <div>
-                                            {item.image_url && (
+                                            {item.image_url ? (
                                                 <img
                                                     src={item.image_url}
                                                     alt={item.title}
                                                     className="aspect-4/3 w-full border-b border-zinc-800 object-cover"
                                                 />
+                                            ) : (
+                                                <div className="flex aspect-4/3 w-full items-center justify-center border-b border-zinc-800 bg-zinc-950/60 text-xs text-zinc-500">
+                                                    Belum ada gambar (klik Edit untuk upload)
+                                                </div>
                                             )}
                                             <div className="p-5">
                                                 <div className="flex items-center justify-between text-[11px] text-amber-400">
@@ -1002,6 +1314,7 @@ export default function AdminAppearanceIndex({
                             </div>
                         )}
                     </div>
+                </div>
                 </div>
             )}
 
@@ -1132,13 +1445,107 @@ export default function AdminAppearanceIndex({
                 </div>
             )}
 
+            {/* Edit Barber Dialog */}
+            <Dialog open={editingBarber !== null} onOpenChange={(open) => !open && setEditingBarber(null)}>
+                <DialogContent className="max-h-[90vh] max-w-md overflow-y-auto border-zinc-800 bg-zinc-900 text-stone-100">
+                    <DialogHeader>
+                        <DialogTitle className="font-serif text-xl text-stone-100">Edit Kapster & Foto</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={submitEditBarber} className="mt-2 space-y-3">
+                        {(barberPhotoPreview || (editingBarber?.photo_url && !barberEditForm.data.remove_photo)) && (
+                            <img
+                                src={barberPhotoPreview ?? editingBarber?.photo_url ?? ''}
+                                alt={editingBarber?.name ?? 'Foto kapster'}
+                                className="aspect-4/3 w-full rounded-xl border border-zinc-800 object-cover"
+                            />
+                        )}
+                        <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => {
+                                const file = e.target.files?.[0] ?? null;
+                                barberEditForm.setData('photo', file);
+                                if (file) barberEditForm.setData('remove_photo', false);
+                            }}
+                            className="block w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-amber-500/15 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-amber-300"
+                        />
+                        {editingBarber?.photo_url && (
+                            <label className="flex items-center gap-2 text-xs text-zinc-400">
+                                <input
+                                    type="checkbox"
+                                    checked={barberEditForm.data.remove_photo}
+                                    onChange={(e) => barberEditForm.setData('remove_photo', e.target.checked)}
+                                    className="rounded border-zinc-600 bg-zinc-950"
+                                />
+                                Hapus foto saat ini
+                            </label>
+                        )}
+                        <input
+                            type="text"
+                            required
+                            value={barberEditForm.data.name}
+                            onChange={(e) => barberEditForm.setData('name', e.target.value)}
+                            placeholder="Nama kapster"
+                            className="min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-stone-100"
+                        />
+                        <input
+                            type="text"
+                            required
+                            value={barberEditForm.data.role}
+                            onChange={(e) => barberEditForm.setData('role', e.target.value)}
+                            placeholder="Jabatan"
+                            className="min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-stone-100"
+                        />
+                        <input
+                            type="text"
+                            value={barberEditForm.data.specialty}
+                            onChange={(e) => barberEditForm.setData('specialty', e.target.value)}
+                            placeholder="Spesialisasi"
+                            className="min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-stone-100"
+                        />
+                        <div className="grid grid-cols-2 gap-3">
+                            <input
+                                type="text"
+                                required
+                                value={barberEditForm.data.experience}
+                                onChange={(e) => barberEditForm.setData('experience', e.target.value)}
+                                placeholder="Pengalaman"
+                                className="min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-stone-100"
+                            />
+                            <input
+                                type="text"
+                                required
+                                value={barberEditForm.data.work_days}
+                                onChange={(e) => barberEditForm.setData('work_days', e.target.value)}
+                                placeholder="Hari kerja"
+                                className="min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-stone-100"
+                            />
+                        </div>
+                        <button
+                            type="submit"
+                            disabled={barberEditForm.processing}
+                            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-amber-500 px-4 py-2 text-sm font-bold text-zinc-950 hover:bg-amber-400"
+                        >
+                            Simpan Perubahan
+                        </button>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
             {/* Edit Gallery Dialog */}
             <Dialog open={editingGallery !== null} onOpenChange={(open) => !open && setEditingGallery(null)}>
-                <DialogContent className="border-zinc-800 bg-zinc-900 text-stone-100">
+                <DialogContent className="max-h-[90vh] overflow-y-auto border-zinc-800 bg-zinc-900 text-stone-100">
                     <DialogHeader>
                         <DialogTitle className="font-serif text-xl text-stone-100">Edit Item Galeri</DialogTitle>
                     </DialogHeader>
                     <form onSubmit={submitEditGallery} className="mt-2 space-y-3">
+                        {(galleryEditPreview || (editingGallery?.image_url && !galleryEditForm.data.remove_image)) && (
+                            <img
+                                src={galleryEditPreview ?? editingGallery?.image_url ?? ''}
+                                alt={editingGallery?.title ?? 'Preview galeri'}
+                                className="aspect-4/3 w-full rounded-xl border border-zinc-800 object-cover"
+                            />
+                        )}
                         <input
                             type="text"
                             required

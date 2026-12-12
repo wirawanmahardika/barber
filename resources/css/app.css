@@ -77,9 +77,9 @@
     }
 }
 
-/* Public Landing Page Theme Presets */
+/* Public Landing Page Themes (Dark & Light) */
 .landing-theme,
-.landing-theme[data-theme='classic-gold'] {
+.landing-theme[data-theme='dark'] {
     --lp-bg: #09090b;
     --lp-header: rgba(9, 9, 11, 0.94);
     --lp-surface: #141417;
@@ -98,45 +98,7 @@
     --lp-hero-glow: rgba(245, 158, 11, 0.14);
 }
 
-.landing-theme[data-theme='warm-espresso'] {
-    --lp-bg: #14100d;
-    --lp-header: rgba(20, 16, 13, 0.94);
-    --lp-surface: #1f1814;
-    --lp-surface-muted: rgba(36, 28, 23, 0.55);
-    --lp-surface-elevated: #17120e;
-    --lp-border: #332720;
-    --lp-text: #faf5ef;
-    --lp-text-muted: #c2b2a3;
-    --lp-text-subtle: #8f7e6f;
-    --lp-accent: #e09f4f;
-    --lp-accent-hover: #eab26d;
-    --lp-accent-text: #ebb574;
-    --lp-accent-fg: #14100d;
-    --lp-accent-soft: rgba(224, 159, 79, 0.14);
-    --lp-accent-border: rgba(224, 159, 79, 0.38);
-    --lp-hero-glow: rgba(224, 159, 79, 0.16);
-}
-
-.landing-theme[data-theme='midnight-emerald'] {
-    --lp-bg: #07110e;
-    --lp-header: rgba(7, 17, 14, 0.94);
-    --lp-surface: #0e1e19;
-    --lp-surface-muted: rgba(16, 33, 28, 0.5);
-    --lp-surface-elevated: #091612;
-    --lp-border: #1c352d;
-    --lp-text: #ecfdf5;
-    --lp-text-muted: #94b8aa;
-    --lp-text-subtle: #648779;
-    --lp-accent: #10b981;
-    --lp-accent-hover: #34d399;
-    --lp-accent-text: #34d399;
-    --lp-accent-fg: #04130e;
-    --lp-accent-soft: rgba(16, 185, 129, 0.13);
-    --lp-accent-border: rgba(16, 185, 129, 0.36);
-    --lp-hero-glow: rgba(16, 185, 129, 0.15);
-}
-
-.landing-theme[data-theme='clean-light'] {
+.landing-theme[data-theme='light'] {
     --lp-bg: #fafaf9;
     --lp-header: rgba(250, 250, 249, 0.94);
     --lp-surface: #ffffff;
@@ -153,4 +115,88 @@
     --lp-accent-soft: rgba(180, 83, 9, 0.09);
     --lp-accent-border: rgba(180, 83, 9, 0.28);
     --lp-hero-glow: rgba(180, 83, 9, 0.09);
+}
+
+/* Admin Panel Light Mode Overrides */
+html[data-admin-theme='light'] body {
+    background-color: #fafaf9;
+    color: #1c1917;
+}
+
+[data-admin-theme='light'] .admin-shell {
+    background-color: #fafaf9;
+    color: #1c1917;
+}
+
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).bg-zinc-950,
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).bg-zinc-950\/70,
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).bg-zinc-950\/60,
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).bg-zinc-950\/80,
+html[data-admin-theme='light'] [role='dialog'] .bg-zinc-950 {
+    background-color: #ffffff;
+}
+
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).bg-zinc-900,
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).bg-zinc-900\/95,
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).bg-zinc-900\/70,
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).bg-zinc-900\/50,
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).bg-zinc-900\/60,
+html[data-admin-theme='light'] [role='dialog'].bg-zinc-900 {
+    background-color: #ffffff;
+}
+
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).bg-zinc-800,
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).bg-zinc-800\/80,
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).bg-zinc-700 {
+    background-color: #e7e5e4;
+}
+
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).border-zinc-800,
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).border-zinc-800\/80,
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).border-zinc-700,
+html[data-admin-theme='light'] [role='dialog'].border-zinc-800,
+html[data-admin-theme='light'] [role='dialog'] .border-zinc-700,
+html[data-admin-theme='light'] [role='dialog'] .border-zinc-800 {
+    border-color: #e7e5e4;
+}
+
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).divide-zinc-800\/80 > :not(:last-child) {
+    border-color: #e7e5e4;
+}
+
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).text-stone-100,
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).text-stone-200,
+html[data-admin-theme='light'] [role='dialog'].text-stone-100,
+html[data-admin-theme='light'] [role='dialog'] .text-stone-100 {
+    color: #1c1917;
+}
+
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).text-zinc-200,
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).text-zinc-300,
+html[data-admin-theme='light'] [role='dialog'] .text-zinc-300 {
+    color: #44403c;
+}
+
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).text-zinc-400,
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).text-zinc-500,
+html[data-admin-theme='light'] [role='dialog'] .text-zinc-400 {
+    color: #57534e;
+}
+
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).text-amber-400,
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).text-amber-300 {
+    color: #b45309;
+}
+
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).text-emerald-300 {
+    color: #047857;
+}
+
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).text-rose-300,
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).text-rose-400 {
+    color: #be123c;
+}
+
+[data-admin-theme='light'] .admin-shell :not(.landing-theme):not(.landing-theme *).text-sky-300 {
+    color: #0369a1;
 }

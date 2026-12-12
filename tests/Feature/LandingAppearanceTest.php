@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Barber;
 use App\Models\User;
 use App\Services\SiteSettingsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -39,7 +40,7 @@ test('admin can customize brand profile, theme preset, layout, and section visib
 
     $this->actingAs($admin)
         ->put(route('admin.appearance.theme'), [
-            'theme' => 'midnight-emerald',
+            'theme' => 'light',
             'hero_layout' => 'banner',
             'sections' => [
                 'show_stats' => true,
@@ -59,7 +60,7 @@ test('admin can customize brand profile, theme preset, layout, and section visib
     expect($settings['profile']['logo_path'])->not->toBeNull();
     expect($settings['profile']['hero_image_path'])->not->toBeNull();
     expect($settings['hero']['layout'])->toBe('banner');
-    expect($settings['appearance']['theme'])->toBe('midnight-emerald');
+    expect($settings['appearance']['theme'])->toBe('light');
     expect($settings['appearance']['sections']['show_booking_flow'])->toBeFalse();
     expect($settings['appearance']['sections']['show_testimonials'])->toBeFalse();
 
@@ -112,6 +113,59 @@ test('admin can manage gallery items, testimonials, and reset defaults', functio
         ->assertRedirect();
 
     $resetSettings = app(SiteSettingsService::class)->all();
-    expect($resetSettings['appearance']['theme'])->toBe('classic-gold');
+    expect($resetSettings['appearance']['theme'])->toBe('dark');
     expect($resetSettings['profile']['name'])->toBe(config('barber.name'));
+});
+
+test('admin can upload and remove barber photo and customize section headings', function () {
+    Storage::fake('public');
+    $admin = User::factory()->create();
+
+    $this->actingAs($admin)
+        ->post(route('admin.barbers.store'), [
+            'name' => 'Rendi Putra',
+            'role' => 'Master Barber',
+            'specialty' => 'Skin Fade',
+            'experience' => '6 Tahun',
+            'work_days' => 'Senin - Minggu',
+            'photo' => UploadedFile::fake()->image('rendi.jpg', 600, 600),
+        ])
+        ->assertRedirect();
+
+    $barber = Barber::where('name', 'Rendi Putra')->firstOrFail();
+    expect($barber->photo_path)->not->toBeNull();
+    expect($barber->photo_url)->not->toBeNull();
+    Storage::disk('public')->assertExists($barber->photo_path);
+
+    $oldPath = $barber->photo_path;
+
+    $this->actingAs($admin)
+        ->put(route('admin.barbers.update', $barber), [
+            'name' => 'Rendi Putra',
+            'role' => 'Head Barber',
+            'specialty' => 'Skin Fade & Taper',
+            'experience' => '7 Tahun',
+            'work_days' => 'Senin - Sabtu',
+            'remove_photo' => true,
+        ])
+        ->assertRedirect();
+
+    $barber->refresh();
+    expect($barber->photo_path)->toBeNull();
+    Storage::disk('public')->assertMissing($oldPath);
+
+    $this->actingAs($admin)
+        ->put(route('admin.appearance.sections'), [
+            'barbers_eyebrow' => 'Tim Profesional',
+            'barbers_title' => 'Kapster Andalan Kami',
+            'barbers_subtitle' => 'Pilih kapster sesuai gaya rambut favorit Anda.',
+            'gallery_eyebrow' => 'Katalog Model',
+            'gallery_title' => 'Inspirasi Potongan Rambut',
+            'gallery_subtitle' => 'Referensi gaya terbaik dari kursi cukur kami.',
+        ])
+        ->assertRedirect();
+
+    $sectionCopy = app(SiteSettingsService::class)->sectionCopy();
+    expect($sectionCopy['barbers_title'])->toBe('Kapster Andalan Kami');
+    expect($sectionCopy['gallery_title'])->toBe('Inspirasi Potongan Rambut');
 });

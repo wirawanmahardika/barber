@@ -1,6 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import { Lock, Pencil, Plus, Power, Trash2 } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import { Lock, Pencil, Plus, Power, Trash2, Upload } from 'lucide-react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { AdminLayout } from '@/components/barber/AdminLayout';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import type { BarberItem } from '@/types/barber';
@@ -13,28 +13,70 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
     const [createModalOpen, setCreateModalOpen] = useState(false);
     const [editing, setEditing] = useState<BarberItem | null>(null);
 
-    const createForm = useForm({
+    const [createPhotoPreview, setCreatePhotoPreview] = useState<string | null>(null);
+    const [editPhotoPreview, setEditPhotoPreview] = useState<string | null>(null);
+
+    const createForm = useForm<{
+        name: string;
+        role: string;
+        specialty: string;
+        experience: string;
+        work_days: string;
+        photo: File | null;
+    }>({
         name: '',
         role: 'Senior Barber',
         specialty: '',
         experience: '4 Tahun',
         work_days: 'Senin - Minggu',
+        photo: null,
     });
 
-    const editForm = useForm({
+    const editForm = useForm<{
+        name: string;
+        role: string;
+        specialty: string;
+        experience: string;
+        work_days: string;
+        photo: File | null;
+        remove_photo: boolean;
+    }>({
         name: '',
         role: '',
         specialty: '',
         experience: '',
         work_days: '',
+        photo: null,
+        remove_photo: false,
     });
+
+    useEffect(() => {
+        if (!createForm.data.photo) {
+            setCreatePhotoPreview(null);
+            return;
+        }
+        const url = URL.createObjectURL(createForm.data.photo);
+        setCreatePhotoPreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [createForm.data.photo]);
+
+    useEffect(() => {
+        if (!editForm.data.photo) {
+            setEditPhotoPreview(null);
+            return;
+        }
+        const url = URL.createObjectURL(editForm.data.photo);
+        setEditPhotoPreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [editForm.data.photo]);
 
     const submitCreate = (e: FormEvent) => {
         e.preventDefault();
         createForm.post('/admin/barbers', {
+            forceFormData: true,
             preserveScroll: true,
             onSuccess: () => {
-                createForm.reset('name', 'specialty');
+                createForm.reset('name', 'specialty', 'photo');
                 setCreateModalOpen(false);
             },
         });
@@ -47,6 +89,8 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
             specialty: barber.specialty ?? '',
             experience: barber.experience,
             work_days: barber.work_days,
+            photo: null,
+            remove_photo: false,
         });
         setEditing(barber);
     };
@@ -54,7 +98,12 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
     const submitEdit = (e: FormEvent) => {
         e.preventDefault();
         if (!editing) return;
-        editForm.put(`/admin/barbers/${editing.id}`, {
+        editForm.transform((data) => ({
+            ...data,
+            _method: 'put',
+        }));
+        editForm.post(`/admin/barbers/${editing.id}`, {
+            forceFormData: true,
             preserveScroll: true,
             onSuccess: () => setEditing(null),
         });
@@ -136,6 +185,31 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
                                     className="min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-stone-100"
                                 />
                             </div>
+                            <div className="space-y-2">
+                                <label className="block text-xs text-zinc-400">Foto Kapster (Opsional, maks 4 MB)</label>
+                                {createPhotoPreview && (
+                                    <img
+                                        src={createPhotoPreview}
+                                        alt="Preview"
+                                        className="aspect-4/3 w-full rounded-xl border border-zinc-800 object-cover"
+                                    />
+                                )}
+                                <label className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-zinc-700 bg-zinc-950 px-3 py-2.5 text-xs font-medium text-zinc-300 transition hover:border-amber-500/50">
+                                    <Upload className="size-3.5 text-amber-400" />
+                                    <span className="truncate">
+                                        {createForm.data.photo ? createForm.data.photo.name : 'Upload Foto Kapster'}
+                                    </span>
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        className="hidden"
+                                        onChange={(e) => createForm.setData('photo', e.target.files?.[0] ?? null)}
+                                    />
+                                </label>
+                                {createForm.errors.photo && (
+                                    <p className="text-xs text-rose-400">{createForm.errors.photo}</p>
+                                )}
+                            </div>
                             <button
                                 type="submit"
                                 disabled={createForm.processing}
@@ -160,9 +234,18 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
                                     }`}
                                 >
                                     <div className="flex items-start justify-between gap-2">
-                                        <div>
-                                            <p className="text-base font-bold text-stone-100">{item.name}</p>
-                                            <p className="text-xs text-amber-400">{item.role}</p>
+                                        <div className="flex items-center gap-3">
+                                            <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-amber-500/30 bg-amber-500/10 font-serif text-base font-bold text-amber-400">
+                                                {item.photo_url ? (
+                                                    <img src={item.photo_url} alt={item.name} className="size-full object-cover" />
+                                                ) : (
+                                                    item.name.slice(0, 1)
+                                                )}
+                                            </div>
+                                            <div>
+                                                <p className="text-base font-bold text-stone-100">{item.name}</p>
+                                                <p className="text-xs text-amber-400">{item.role}</p>
+                                            </div>
                                         </div>
                                         {item.is_active ? (
                                             <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
@@ -238,13 +321,24 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
                                     return (
                                         <tr key={item.id} className={item.is_active ? '' : 'opacity-65'}>
                                             <td className="px-4 py-3.5">
-                                                <p className="font-semibold text-stone-100">{item.name}</p>
-                                                <p className="text-xs text-zinc-500">
-                                                    {item.role} · {item.specialty || '-'}
-                                                </p>
-                                                <p className="text-xs text-zinc-500">
-                                                    {item.experience} · {item.bookings_count ?? 0} booking
-                                                </p>
+                                                <div className="flex items-center gap-3">
+                                                    <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-amber-500/30 bg-amber-500/10 font-serif text-sm font-bold text-amber-400">
+                                                        {item.photo_url ? (
+                                                            <img src={item.photo_url} alt={item.name} className="size-full object-cover" />
+                                                        ) : (
+                                                            item.name.slice(0, 1)
+                                                        )}
+                                                    </div>
+                                                    <div>
+                                                        <p className="font-semibold text-stone-100">{item.name}</p>
+                                                        <p className="text-xs text-zinc-500">
+                                                            {item.role} · {item.specialty || '-'}
+                                                        </p>
+                                                        <p className="text-xs text-zinc-500">
+                                                            {item.experience} · {item.bookings_count ?? 0} booking
+                                                        </p>
+                                                    </div>
+                                                </div>
                                             </td>
                                             <td className="px-4 py-3.5 text-zinc-300">{item.work_days}</td>
                                             <td className="px-4 py-3.5">
@@ -357,6 +451,22 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
                                 className="min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-stone-100"
                             />
                         </div>
+                        <div className="space-y-2">
+                            <label className="block text-xs text-zinc-300">Foto Kapster (Opsional)</label>
+                            {createPhotoPreview && (
+                                <img
+                                    src={createPhotoPreview}
+                                    alt="Preview"
+                                    className="aspect-4/3 w-full rounded-xl border border-zinc-800 object-cover"
+                                />
+                            )}
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => createForm.setData('photo', e.target.files?.[0] ?? null)}
+                                className="block w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-amber-500/15 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-amber-300"
+                            />
+                        </div>
                         <button
                             type="submit"
                             disabled={createForm.processing}
@@ -425,6 +535,40 @@ export default function AdminBarbersIndex({ barbers }: AdminBarbersProps) {
                                     className="min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-stone-100"
                                 />
                             </div>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="block text-xs text-zinc-300">Foto Kapster</label>
+                            {(editPhotoPreview || (editing?.photo_url && !editForm.data.remove_photo)) && (
+                                <img
+                                    src={editPhotoPreview ?? editing?.photo_url ?? ''}
+                                    alt={editing?.name ?? 'Foto kapster'}
+                                    className="aspect-4/3 w-full rounded-xl border border-zinc-800 object-cover"
+                                />
+                            )}
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => {
+                                    const file = e.target.files?.[0] ?? null;
+                                    editForm.setData('photo', file);
+                                    if (file) editForm.setData('remove_photo', false);
+                                }}
+                                className="block w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-amber-500/15 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-amber-300"
+                            />
+                            {editing?.photo_url && (
+                                <label className="flex items-center gap-2 text-xs text-zinc-400">
+                                    <input
+                                        type="checkbox"
+                                        checked={editForm.data.remove_photo}
+                                        onChange={(e) => editForm.setData('remove_photo', e.target.checked)}
+                                        className="rounded border-zinc-600 bg-zinc-950"
+                                    />
+                                    Hapus foto saat ini
+                                </label>
+                            )}
+                            {editForm.errors.photo && (
+                                <p className="text-xs text-rose-400">{editForm.errors.photo}</p>
+                            )}
                         </div>
                         <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                             <button

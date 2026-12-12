@@ -30,6 +30,7 @@ export default function Home({
     const { barber, landing } = usePage<SharedProps>().props;
     const hero = landing.hero;
     const sections = landing.appearance.sections;
+    const sectionCopy = landing.section_copy;
 
     const [orderOpen, setOrderOpen] = useState(false);
     const [selectedBarberId, setSelectedBarberId] = useState<number | null>(null);
@@ -279,62 +280,81 @@ export default function Home({
                     <div className="mx-auto max-w-6xl px-4 sm:px-6">
                         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                             <div>
-                                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-(--lp-accent-text)">
-                                    Master Craftsmen
-                                </p>
+                                {sectionCopy.barbers_eyebrow && (
+                                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-(--lp-accent-text)">
+                                        {sectionCopy.barbers_eyebrow}
+                                    </p>
+                                )}
                                 <h2 className="mt-2 font-serif text-2xl font-bold text-(--lp-text) sm:text-3xl">
-                                    Pilih Kapster Favorit Anda
+                                    {sectionCopy.barbers_title}
                                 </h2>
                             </div>
-                            <p className="max-w-md text-xs text-(--lp-text-muted) sm:text-sm">
-                                Klik kapster di bawah untuk langsung memesan jadwal dengannya via WhatsApp.
-                            </p>
+                            {sectionCopy.barbers_subtitle && (
+                                <p className="max-w-md text-xs text-(--lp-text-muted) sm:text-sm">
+                                    {sectionCopy.barbers_subtitle}
+                                </p>
+                            )}
                         </div>
 
                         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             {barbers.map((item) => (
                                 <div
                                     key={item.id}
-                                    className="flex flex-col justify-between rounded-2xl border border-(--lp-border) bg-(--lp-surface) p-5 transition hover:border-(--lp-accent-border) sm:p-6"
+                                    className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-(--lp-border) bg-(--lp-surface) transition hover:border-(--lp-accent-border)"
                                 >
                                     <div>
-                                        <div className="flex items-center gap-4">
-                                            <div className="flex size-13 shrink-0 items-center justify-center rounded-2xl border border-(--lp-accent-border) bg-(--lp-accent-soft) font-serif text-xl font-bold text-(--lp-accent-text)">
-                                                {item.name.slice(0, 1)}
+                                        {item.photo_url && (
+                                            <div className="overflow-hidden border-b border-(--lp-border)">
+                                                <img
+                                                    src={item.photo_url}
+                                                    alt={item.name}
+                                                    className="aspect-4/3 w-full object-cover transition duration-300 group-hover:scale-105"
+                                                />
                                             </div>
-                                            <div className="min-w-0">
-                                                <h3 className="truncate font-serif text-lg font-bold text-(--lp-text)">
-                                                    {item.name}
-                                                </h3>
-                                                <p className="text-xs font-medium text-(--lp-accent-text)">{item.role}</p>
+                                        )}
+                                        <div className="p-5 sm:p-6">
+                                            <div className="flex items-center gap-4">
+                                                {!item.photo_url && (
+                                                    <div className="flex size-13 shrink-0 items-center justify-center rounded-2xl border border-(--lp-accent-border) bg-(--lp-accent-soft) font-serif text-xl font-bold text-(--lp-accent-text)">
+                                                        {item.name.slice(0, 1)}
+                                                    </div>
+                                                )}
+                                                <div className="min-w-0">
+                                                    <h3 className="truncate font-serif text-lg font-bold text-(--lp-text)">
+                                                        {item.name}
+                                                    </h3>
+                                                    <p className="text-xs font-medium text-(--lp-accent-text)">{item.role}</p>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div className="mt-4 space-y-1.5 border-t border-(--lp-border) pt-4 text-xs text-(--lp-text-muted)">
-                                            <p>
-                                                <span className="text-(--lp-text-subtle)">Spesialisasi:</span>{' '}
-                                                <span className="text-(--lp-text)">
-                                                    {item.specialty || 'Classic & Modern Cut'}
-                                                </span>
-                                            </p>
-                                            <p>
-                                                <span className="text-(--lp-text-subtle)">Pengalaman:</span>{' '}
-                                                <span className="text-(--lp-text)">{item.experience}</span>
-                                            </p>
-                                            <p>
-                                                <span className="text-(--lp-text-subtle)">Hari Kerja:</span>{' '}
-                                                <span className="text-(--lp-text)">{item.work_days}</span>
-                                            </p>
+                                            <div className="mt-4 space-y-1.5 border-t border-(--lp-border) pt-4 text-xs text-(--lp-text-muted)">
+                                                <p>
+                                                    <span className="text-(--lp-text-subtle)">Spesialisasi:</span>{' '}
+                                                    <span className="text-(--lp-text)">
+                                                        {item.specialty || 'Classic & Modern Cut'}
+                                                    </span>
+                                                </p>
+                                                <p>
+                                                    <span className="text-(--lp-text-subtle)">Pengalaman:</span>{' '}
+                                                    <span className="text-(--lp-text)">{item.experience}</span>
+                                                </p>
+                                                <p>
+                                                    <span className="text-(--lp-text-subtle)">Hari Kerja:</span>{' '}
+                                                    <span className="text-(--lp-text)">{item.work_days}</span>
+                                                </p>
+                                            </div>
                                         </div>
                                     </div>
 
-                                    <button
-                                        type="button"
-                                        onClick={() => openOrderWithBarber(item.id)}
-                                        className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-(--lp-accent-border) bg-(--lp-accent-soft) px-4 py-2 text-xs font-semibold text-(--lp-accent-text) transition hover:bg-(--lp-accent) hover:text-(--lp-accent-fg)"
-                                    >
-                                        <MessageCircle className="size-3.5" />
-                                        Booking dengan {item.name.split(' ')[0]}
-                                    </button>
+                                    <div className="px-5 pb-5 sm:px-6 sm:pb-6">
+                                        <button
+                                            type="button"
+                                            onClick={() => openOrderWithBarber(item.id)}
+                                            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-(--lp-accent-border) bg-(--lp-accent-soft) px-4 py-2 text-xs font-semibold text-(--lp-accent-text) transition hover:bg-(--lp-accent) hover:text-(--lp-accent-fg)"
+                                        >
+                                            <MessageCircle className="size-3.5" />
+                                            Booking dengan {item.name.split(' ')[0]}
+                                        </button>
+                                    </div>
                                 </div>
                             ))}
                         </div>
@@ -345,31 +365,40 @@ export default function Home({
             {/* Gallery & Testimonials */}
             {(sections.show_gallery || sections.show_testimonials) && (
                 <section id="galeri" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-(--lp-accent-text)">
-                        Signature Styles
-                    </p>
-                    <h2 className="mt-2 font-serif text-2xl font-bold text-(--lp-text) sm:text-3xl">
-                        {sections.show_gallery && sections.show_testimonials
-                            ? 'Inspirasi Gaya & Testimoni'
-                            : sections.show_gallery
-                              ? 'Inspirasi Gaya'
-                              : 'Testimoni Klien'}
-                    </h2>
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                        <div>
+                            {sectionCopy.gallery_eyebrow && (
+                                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-(--lp-accent-text)">
+                                    {sectionCopy.gallery_eyebrow}
+                                </p>
+                            )}
+                            <h2 className="mt-2 font-serif text-2xl font-bold text-(--lp-text) sm:text-3xl">
+                                {sectionCopy.gallery_title}
+                            </h2>
+                        </div>
+                        {sectionCopy.gallery_subtitle && (
+                            <p className="max-w-md text-xs text-(--lp-text-muted) sm:text-sm">
+                                {sectionCopy.gallery_subtitle}
+                            </p>
+                        )}
+                    </div>
 
                     {sections.show_gallery && gallery.length > 0 && (
                         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             {gallery.map((g) => (
                                 <div
                                     key={g.id}
-                                    className="flex flex-col justify-between overflow-hidden rounded-2xl border border-(--lp-border) bg-(--lp-surface)"
+                                    className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-(--lp-border) bg-(--lp-surface)"
                                 >
                                     <div>
                                         {g.image_url && (
-                                            <img
-                                                src={g.image_url}
-                                                alt={g.title}
-                                                className="aspect-4/3 w-full border-b border-(--lp-border) object-cover"
-                                            />
+                                            <div className="overflow-hidden border-b border-(--lp-border)">
+                                                <img
+                                                    src={g.image_url}
+                                                    alt={g.title}
+                                                    className="aspect-4/3 w-full object-cover transition duration-300 group-hover:scale-105"
+                                                />
+                                            </div>
                                         )}
                                         <div className="p-5">
                                             <div className="flex items-center justify-between text-[11px] text-(--lp-accent-text)">

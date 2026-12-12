@@ -32,6 +32,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/appearance', [AppearanceController::class, 'index'])->name('appearance.index');
         Route::post('/appearance/profile', [AppearanceController::class, 'updateProfile'])->name('appearance.profile');
         Route::put('/appearance/theme', [AppearanceController::class, 'updateTheme'])->name('appearance.theme');
+        Route::put('/appearance/sections', [AppearanceController::class, 'updateSectionCopy'])->name('appearance.sections');
         Route::post('/appearance/gallery', [AppearanceController::class, 'storeGallery'])->name('appearance.gallery.store');
         Route::post('/appearance/gallery/{id}', [AppearanceController::class, 'updateGallery'])->name('appearance.gallery.update');
         Route::delete('/appearance/gallery/{id}', [AppearanceController::class, 'destroyGallery'])->name('appearance.gallery.destroy');

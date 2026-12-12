@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Barber;
 use App\Services\SiteSettingsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,9 +27,34 @@ class AppearanceController extends Controller
             'profile' => $all['profile'],
             'hero' => $all['hero'],
             'appearance' => $all['appearance'],
+            'sectionCopy' => $all['section_copy'],
+            'barbers' => Barber::withCount('bookings')->orderBy('id')->get(),
             'gallery' => $all['gallery'],
             'testimonials' => $all['testimonials'],
         ]);
+    }
+
+    public function updateSectionCopy(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'barbers_eyebrow' => ['nullable', 'string', 'max:80'],
+            'barbers_title' => ['required', 'string', 'max:120'],
+            'barbers_subtitle' => ['nullable', 'string', 'max:240'],
+            'gallery_eyebrow' => ['nullable', 'string', 'max:80'],
+            'gallery_title' => ['required', 'string', 'max:120'],
+            'gallery_subtitle' => ['nullable', 'string', 'max:240'],
+        ]);
+
+        $this->settings->set('section_copy', [
+            'barbers_eyebrow' => (string) ($validated['barbers_eyebrow'] ?? ''),
+            'barbers_title' => $validated['barbers_title'],
+            'barbers_subtitle' => (string) ($validated['barbers_subtitle'] ?? ''),
+            'gallery_eyebrow' => (string) ($validated['gallery_eyebrow'] ?? ''),
+            'gallery_title' => $validated['gallery_title'],
+            'gallery_subtitle' => (string) ($validated['gallery_subtitle'] ?? ''),
+        ]);
+
+        return back()->with('success', 'Judul & teks section berhasil diperbarui.');
     }
 
     public function updateProfile(Request $request): RedirectResponse

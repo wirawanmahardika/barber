@@ -69,6 +69,7 @@ class HandleInertiaRequests extends Middleware
             'landing' => [
                 'hero' => $settings['hero'],
                 'appearance' => $settings['appearance'],
+                'section_copy' => $settings['section_copy'],
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

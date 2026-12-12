@@ -1,4 +1,4 @@
-export type LandingTheme = 'classic-gold' | 'warm-espresso' | 'midnight-emerald' | 'clean-light';
+export type LandingTheme = 'dark' | 'light';
 
 export type HeroLayout = 'split' | 'banner';
 
@@ -23,6 +23,15 @@ export interface LandingHero {
 export interface LandingAppearance {
     theme: LandingTheme;
     sections: LandingSections;
+}
+
+export interface LandingSectionCopy {
+    barbers_eyebrow: string;
+    barbers_title: string;
+    barbers_subtitle: string;
+    gallery_eyebrow: string;
+    gallery_title: string;
+    gallery_subtitle: string;
 }
 
 export interface GalleryItem {
@@ -72,6 +81,7 @@ export interface SharedProps {
     landing: {
         hero: LandingHero;
         appearance: LandingAppearance;
+        section_copy: LandingSectionCopy;
     };
     flash: {
         success: string | null;
@@ -88,27 +98,15 @@ export const THEME_PRESETS: Array<{
     swatches: [string, string, string];
 }> = [
     {
-        id: 'classic-gold',
-        name: 'Classic Gold',
-        description: 'Gelap elegan dengan aksen emas hangat.',
+        id: 'dark',
+        name: 'Dark Mode',
+        description: 'Tampilan gelap elegan dengan aksen emas hangat.',
         swatches: ['#09090b', '#18181b', '#f59e0b'],
     },
     {
-        id: 'warm-espresso',
-        name: 'Warm Espresso',
-        description: 'Nuansa kayu & kopi tua yang klasik.',
-        swatches: ['#14100d', '#241c17', '#e09f4f'],
-    },
-    {
-        id: 'midnight-emerald',
-        name: 'Midnight Emerald',
-        description: 'Modern maskulin dengan aksen emerald.',
-        swatches: ['#07110e', '#10211c', '#10b981'],
-    },
-    {
-        id: 'clean-light',
-        name: 'Clean Light',
-        description: 'Terang minimalis bergaya studio modern.',
+        id: 'light',
+        name: 'Light Mode',
+        description: 'Tampilan terang bersih & minimalis.',
         swatches: ['#fafaf9', '#ffffff', '#b45309'],
     },
 ];
@@ -120,6 +118,8 @@ export interface BarberItem {
     specialty: string | null;
     experience: string;
     work_days: string;
+    photo_path?: string | null;
+    photo_url?: string | null;
     is_active?: boolean;
     bookings_count?: number;
 }

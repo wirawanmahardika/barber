@@ -13,10 +13,8 @@ class SiteSettingsService
     public const CACHE_KEY = 'site_settings.resolved.v1';
 
     public const THEMES = [
-        'classic-gold',
-        'warm-espresso',
-        'midnight-emerald',
-        'clean-light',
+        'dark',
+        'light',
     ];
 
     public const HERO_LAYOUTS = [
@@ -44,14 +42,16 @@ class SiteSettingsService
                 'profile' => array_merge($defaults['profile'], is_array($stored['profile'] ?? null) ? $stored['profile'] : []),
                 'hero' => array_merge($defaults['hero'], is_array($stored['hero'] ?? null) ? $stored['hero'] : []),
                 'appearance' => [
-                    'theme' => is_string($stored['appearance']['theme'] ?? null) && in_array($stored['appearance']['theme'], self::THEMES, true)
-                        ? $stored['appearance']['theme']
-                        : $defaults['appearance']['theme'],
+                    'theme' => $this->normalizeTheme($stored['appearance']['theme'] ?? null, $defaults['appearance']['theme']),
                     'sections' => array_merge(
                         $defaults['appearance']['sections'],
                         is_array($stored['appearance']['sections'] ?? null) ? $stored['appearance']['sections'] : []
                     ),
                 ],
+                'section_copy' => array_merge(
+                    $defaults['section_copy'],
+                    is_array($stored['section_copy'] ?? null) ? $stored['section_copy'] : []
+                ),
                 'gallery' => array_key_exists('gallery', $stored) && is_array($stored['gallery'])
                     ? array_values($stored['gallery'])
                     : $defaults['gallery'],
@@ -86,6 +86,14 @@ class SiteSettingsService
     public function appearance(): array
     {
         return $this->all()['appearance'];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function sectionCopy(): array
+    {
+        return $this->all()['section_copy'];
     }
 
     /**
@@ -182,7 +190,7 @@ class SiteSettingsService
                 'layout' => 'split',
             ],
             'appearance' => [
-                'theme' => 'classic-gold',
+                'theme' => 'dark',
                 'sections' => [
                     'show_stats' => true,
                     'show_booking_flow' => true,
@@ -191,6 +199,14 @@ class SiteSettingsService
                     'show_testimonials' => true,
                     'show_schedule_cta' => true,
                 ],
+            ],
+            'section_copy' => [
+                'barbers_eyebrow' => 'Master Craftsmen',
+                'barbers_title' => 'Pilih Kapster Favorit Anda',
+                'barbers_subtitle' => 'Klik kapster di bawah untuk langsung memesan jadwal dengannya via WhatsApp.',
+                'gallery_eyebrow' => 'Signature Styles',
+                'gallery_title' => 'Inspirasi Gaya & Testimoni',
+                'gallery_subtitle' => 'Lihat berbagai model potongan rambut pilihan kami sebelum menentukan gaya di tempat.',
             ],
             'gallery' => $gallery,
             'testimonials' => $testimonials,
@@ -235,6 +251,23 @@ class SiteSettingsService
         }
 
         return Storage::disk('public')->url($path);
+    }
+
+    private function normalizeTheme(mixed $theme, string $default): string
+    {
+        if (! is_string($theme)) {
+            return $default;
+        }
+
+        if ($theme === 'clean-light') {
+            return 'light';
+        }
+
+        if (in_array($theme, self::THEMES, true)) {
+            return $theme;
+        }
+
+        return $default;
     }
 
     private function tableExists(): bool

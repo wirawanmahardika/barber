@@ -1,7 +1,8 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { CalendarDays, ExternalLink, LogOut, Palette, Scissors, Users } from 'lucide-react';
+import { CalendarDays, ExternalLink, LogOut, Moon, Palette, Scissors, Sun, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { FlashToaster } from '@/components/barber/FlashToaster';
+import { useAdminTheme } from '@/hooks/use-barber-theme';
 import type { SharedProps } from '@/types/barber';
 
 interface AdminLayoutProps {
@@ -11,6 +12,7 @@ interface AdminLayoutProps {
 
 export function AdminLayout({ children, activeNav }: AdminLayoutProps) {
     const { barber, auth } = usePage<SharedProps>().props;
+    const { theme: adminTheme, toggleTheme: toggleAdminTheme } = useAdminTheme('dark');
 
     const navItems = [
         { key: 'bookings', label: 'Jadwal', desktopLabel: 'Jadwal Booking', href: '/admin', icon: CalendarDays },
@@ -23,7 +25,10 @@ export function AdminLayout({ children, activeNav }: AdminLayoutProps) {
     };
 
     return (
-        <div className="min-h-screen bg-zinc-950 pb-24 text-stone-100 md:pb-12">
+        <div
+            className="admin-shell min-h-screen bg-zinc-950 pb-24 text-stone-100 md:pb-12"
+            data-admin-theme={adminTheme}
+        >
             <FlashToaster />
 
             <header className="sticky top-0 z-40 border-b border-zinc-800 bg-zinc-900/95 backdrop-blur-md">
@@ -66,6 +71,15 @@ export function AdminLayout({ children, activeNav }: AdminLayoutProps) {
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2 text-xs">
+                        <button
+                            type="button"
+                            onClick={toggleAdminTheme}
+                            aria-label={adminTheme === 'dark' ? 'Ganti admin ke Light Mode' : 'Ganti admin ke Dark Mode'}
+                            title={adminTheme === 'dark' ? 'Ganti ke Light Mode' : 'Ganti ke Dark Mode'}
+                            className="inline-flex size-9 items-center justify-center rounded-xl border border-zinc-700 bg-zinc-900 text-zinc-300 transition hover:border-amber-500/50 hover:text-amber-400"
+                        >
+                            {adminTheme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
+                        </button>
                         <Link
                             href="/cek-jadwal"
                             className="hidden min-h-9 items-center gap-1.5 rounded-xl border border-zinc-700 px-3 py-1.5 text-zinc-300 transition hover:border-amber-500/50 hover:text-amber-400 sm:inline-flex"

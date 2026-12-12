@@ -20,7 +20,7 @@ class PublicController extends Controller
         return Inertia::render('Public/Home', [
             'barbers' => Barber::where('is_active', true)
                 ->orderBy('id')
-                ->get(['id', 'name', 'role', 'specialty', 'experience', 'work_days']),
+                ->get(['id', 'name', 'role', 'specialty', 'experience', 'work_days', 'photo_path']),
             'gallery' => $this->siteSettings->gallery(),
             'testimonials' => $this->siteSettings->testimonials(),
             'todayQueueCount' => Booking::whereDate('booking_date', today())

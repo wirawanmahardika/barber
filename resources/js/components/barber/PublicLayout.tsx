@@ -1,8 +1,9 @@
 import { Link, usePage } from '@inertiajs/react';
-import { CalendarCheck2, Menu, MessageCircle, Scissors, ShieldCheck } from 'lucide-react';
+import { CalendarCheck2, Menu, MessageCircle, Moon, Scissors, ShieldCheck, Sun } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { FlashToaster } from '@/components/barber/FlashToaster';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { usePublicTheme } from '@/hooks/use-barber-theme';
 import type { SharedProps } from '@/types/barber';
 
 interface PublicLayoutProps {
@@ -14,7 +15,8 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
     const { barber, landing } = usePage<SharedProps>().props;
     const [mobileOpen, setMobileOpen] = useState(false);
 
-    const theme = landing?.appearance?.theme ?? 'classic-gold';
+    const defaultTheme = landing?.appearance?.theme ?? 'dark';
+    const { theme, toggleTheme } = usePublicTheme(defaultTheme);
     const sections = landing?.appearance?.sections;
     const showBarbers = sections?.show_barbers ?? true;
     const showGallery = (sections?.show_gallery ?? true) || (sections?.show_testimonials ?? true);
@@ -70,6 +72,16 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                     </nav>
 
                     <div className="flex items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={toggleTheme}
+                            aria-label={theme === 'dark' ? 'Ganti ke Light Mode' : 'Ganti ke Dark Mode'}
+                            title={theme === 'dark' ? 'Ganti ke Light Mode' : 'Ganti ke Dark Mode'}
+                            className="inline-flex size-10 items-center justify-center rounded-xl border border-(--lp-border) bg-(--lp-surface) text-(--lp-text-muted) transition hover:border-(--lp-accent-border) hover:text-(--lp-accent-text)"
+                        >
+                            {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
+                        </button>
+
                         <Link
                             href="/cek-jadwal"
                             className="hidden min-h-10 items-center gap-1.5 rounded-xl border border-(--lp-accent-border) bg-(--lp-accent-soft) px-3.5 py-2 text-xs font-semibold text-(--lp-accent-text) transition hover:bg-(--lp-accent) hover:text-(--lp-accent-fg) sm:inline-flex"
@@ -144,6 +156,14 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                                         <CalendarCheck2 className="size-4" />
                                         Cek Jadwal Saya
                                     </Link>
+                                    <button
+                                        type="button"
+                                        onClick={toggleTheme}
+                                        className="flex min-h-12 items-center gap-2 rounded-xl border border-(--lp-border) bg-(--lp-surface) px-4 text-(--lp-text)"
+                                    >
+                                        {theme === 'dark' ? <Sun className="size-4 text-(--lp-accent-text)" /> : <Moon className="size-4 text-(--lp-accent-text)" />}
+                                        {theme === 'dark' ? 'Ganti ke Light Mode' : 'Ganti ke Dark Mode'}
+                                    </button>
                                     <Link
                                         href="/admin"
                                         onClick={() => setMobileOpen(false)}
