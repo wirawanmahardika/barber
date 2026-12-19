@@ -12,7 +12,12 @@ import {
 import { useState } from 'react';
 import { PublicLayout } from '@/components/barber/PublicLayout';
 import { QuickOrderModal } from '@/components/barber/QuickOrderModal';
-import type { BarberItem, GalleryItem, SharedProps, TestimonialItem } from '@/types/barber';
+import type {
+    BarberItem,
+    GalleryItem,
+    SharedProps,
+    TestimonialItem,
+} from '@/types/barber';
 
 interface HomeProps {
     barbers: BarberItem[];
@@ -33,7 +38,9 @@ export default function Home({
     const sectionCopy = landing.section_copy;
 
     const [orderOpen, setOrderOpen] = useState(false);
-    const [selectedBarberId, setSelectedBarberId] = useState<number | null>(null);
+    const [selectedBarberId, setSelectedBarberId] = useState<number | null>(
+        null,
+    );
 
     const openOrderWithBarber = (barberId?: number) => {
         setSelectedBarberId(barberId ?? null);
@@ -46,7 +53,9 @@ export default function Home({
         <div className="rounded-3xl border border-(--lp-border) bg-(--lp-surface) p-5 shadow-2xl sm:p-6">
             <div className="flex items-center justify-between gap-3 border-b border-(--lp-border) pb-4">
                 <div>
-                    <p className="text-xs uppercase tracking-widest text-(--lp-accent-text)">Alur Kunjungan</p>
+                    <p className="text-xs tracking-widest text-(--lp-accent-text) uppercase">
+                        Alur Kunjungan
+                    </p>
                     <h2 className="mt-1 font-serif text-lg font-bold text-(--lp-text) sm:text-xl">
                         Booking Mudah Tanpa Antre Lama
                     </h2>
@@ -62,9 +71,12 @@ export default function Home({
                         1
                     </span>
                     <div>
-                        <p className="font-semibold text-(--lp-text)">Pilih Kapster & Jam</p>
+                        <p className="font-semibold text-(--lp-text)">
+                            Pilih Kapster & Jam
+                        </p>
                         <p className="text-xs text-(--lp-text-muted)">
-                            Kirim pesan lewat tombol Order WA — cukup tentukan hari, jam, dan kapster pilihan Anda.
+                            Kirim pesan lewat tombol Order WA — cukup tentukan
+                            hari, jam, dan kapster pilihan Anda.
                         </p>
                     </div>
                 </li>
@@ -73,9 +85,12 @@ export default function Home({
                         2
                     </span>
                     <div>
-                        <p className="font-semibold text-(--lp-text)">Admin Kunci Slot & Kirim Kode</p>
+                        <p className="font-semibold text-(--lp-text)">
+                            Admin Kunci Slot & Kirim Kode
+                        </p>
                         <p className="text-xs text-(--lp-text-muted)">
-                            Admin menjadwalkan slot anti-bentrok dan mengirimkan kode booking unik (BRB-...).
+                            Admin menjadwalkan slot anti-bentrok dan mengirimkan
+                            kode booking unik (BRB-...).
                         </p>
                     </div>
                 </li>
@@ -84,9 +99,12 @@ export default function Home({
                         3
                     </span>
                     <div>
-                        <p className="font-semibold text-(--lp-text)">Datang & Pilih Model di Tempat</p>
+                        <p className="font-semibold text-(--lp-text)">
+                            Datang & Pilih Model di Tempat
+                        </p>
                         <p className="text-xs text-(--lp-text-muted)">
-                            Pantau giliran di halaman Cek Jadwal, lalu konsultasikan potongan langsung dengan kapster.
+                            Pantau giliran di halaman Cek Jadwal, lalu
+                            konsultasikan potongan langsung dengan kapster.
                         </p>
                     </div>
                 </li>
@@ -153,7 +171,7 @@ export default function Home({
                                 </span>
                             )}
 
-                            <h1 className="mt-4 font-serif text-3xl font-bold leading-tight text-(--lp-text) sm:text-5xl lg:text-6xl">
+                            <h1 className="mt-4 font-serif text-3xl leading-tight font-bold text-(--lp-text) sm:text-5xl lg:text-6xl">
                                 {barber.tagline}
                             </h1>
 
@@ -180,36 +198,71 @@ export default function Home({
                                 </Link>
                             </div>
 
+                            {(barber.address || barber.maps_url) && (
+                                <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-(--lp-text-muted)">
+                                    {barber.address && (
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <MapPin className="size-3.5 shrink-0 text-(--lp-accent-text)" />
+                                            <span>{barber.address}</span>
+                                        </span>
+                                    )}
+                                    {barber.maps_url && (
+                                        <a
+                                            href={barber.maps_url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1 font-semibold text-(--lp-accent-text) hover:underline"
+                                        >
+                                            Buka Google Maps
+                                        </a>
+                                    )}
+                                </div>
+                            )}
+
                             {sections.show_stats && (
                                 <div className="mx-auto mt-8 grid max-w-lg grid-cols-3 gap-3 border-t border-(--lp-border) pt-6 sm:gap-4">
                                     <div>
                                         <p className="font-serif text-xl font-bold text-(--lp-accent-text) sm:text-2xl">
                                             {hero.rating_value}
                                         </p>
-                                        <p className="text-[11px] text-(--lp-text-muted) sm:text-xs">{hero.rating_label}</p>
+                                        <p className="text-[11px] text-(--lp-text-muted) sm:text-xs">
+                                            {hero.rating_label}
+                                        </p>
                                     </div>
                                     <div>
                                         <p className="font-serif text-xl font-bold text-(--lp-text) sm:text-2xl">
                                             {barbers.length}
                                         </p>
-                                        <p className="text-[11px] text-(--lp-text-muted) sm:text-xs">Kapster Aktif</p>
+                                        <p className="text-[11px] text-(--lp-text-muted) sm:text-xs">
+                                            Kapster Aktif
+                                        </p>
                                     </div>
                                     <div>
                                         <p className="font-serif text-xl font-bold text-(--lp-text) sm:text-2xl">
                                             {todayQueueCount}
                                         </p>
-                                        <p className="text-[11px] text-(--lp-text-muted) sm:text-xs">Jadwal Hari Ini</p>
+                                        <p className="text-[11px] text-(--lp-text-muted) sm:text-xs">
+                                            Jadwal Hari Ini
+                                        </p>
                                     </div>
                                 </div>
                             )}
 
                             {sections.show_booking_flow && (
-                                <div className="mx-auto mt-10 max-w-3xl text-left">{bookingFlowCard}</div>
+                                <div className="mx-auto mt-10 max-w-3xl text-left">
+                                    {bookingFlowCard}
+                                </div>
                             )}
                         </div>
                     ) : (
                         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-                            <div className={sections.show_booking_flow ? 'lg:col-span-7' : 'lg:col-span-9'}>
+                            <div
+                                className={
+                                    sections.show_booking_flow
+                                        ? 'lg:col-span-7'
+                                        : 'lg:col-span-9'
+                                }
+                            >
                                 {hero.badge_text && (
                                     <span className="inline-flex items-center gap-2 rounded-full border border-(--lp-accent-border) bg-(--lp-accent-soft) px-3.5 py-1 text-xs font-semibold text-(--lp-accent-text)">
                                         <Sparkles className="size-3.5 shrink-0" />
@@ -217,7 +270,7 @@ export default function Home({
                                     </span>
                                 )}
 
-                                <h1 className="mt-4 font-serif text-3xl font-bold leading-tight text-(--lp-text) sm:text-5xl lg:text-6xl">
+                                <h1 className="mt-4 font-serif text-3xl leading-tight font-bold text-(--lp-text) sm:text-5xl lg:text-6xl">
                                     {barber.tagline}
                                 </h1>
 
@@ -244,31 +297,62 @@ export default function Home({
                                     </Link>
                                 </div>
 
+                                {(barber.address || barber.maps_url) && (
+                                    <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-(--lp-text-muted)">
+                                        {barber.address && (
+                                            <span className="inline-flex items-center gap-1.5">
+                                                <MapPin className="size-3.5 shrink-0 text-(--lp-accent-text)" />
+                                                <span>{barber.address}</span>
+                                            </span>
+                                        )}
+                                        {barber.maps_url && (
+                                            <a
+                                                href={barber.maps_url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center gap-1 font-semibold text-(--lp-accent-text) hover:underline"
+                                            >
+                                                Buka Google Maps
+                                            </a>
+                                        )}
+                                    </div>
+                                )}
+
                                 {sections.show_stats && (
                                     <div className="mt-8 grid max-w-lg grid-cols-3 gap-3 border-t border-(--lp-border) pt-6 sm:gap-4">
                                         <div>
                                             <p className="font-serif text-xl font-bold text-(--lp-accent-text) sm:text-2xl">
                                                 {hero.rating_value}
                                             </p>
-                                            <p className="text-[11px] text-(--lp-text-muted) sm:text-xs">{hero.rating_label}</p>
+                                            <p className="text-[11px] text-(--lp-text-muted) sm:text-xs">
+                                                {hero.rating_label}
+                                            </p>
                                         </div>
                                         <div>
                                             <p className="font-serif text-xl font-bold text-(--lp-text) sm:text-2xl">
                                                 {barbers.length}
                                             </p>
-                                            <p className="text-[11px] text-(--lp-text-muted) sm:text-xs">Kapster Aktif</p>
+                                            <p className="text-[11px] text-(--lp-text-muted) sm:text-xs">
+                                                Kapster Aktif
+                                            </p>
                                         </div>
                                         <div>
                                             <p className="font-serif text-xl font-bold text-(--lp-text) sm:text-2xl">
                                                 {todayQueueCount}
                                             </p>
-                                            <p className="text-[11px] text-(--lp-text-muted) sm:text-xs">Jadwal Hari Ini</p>
+                                            <p className="text-[11px] text-(--lp-text-muted) sm:text-xs">
+                                                Jadwal Hari Ini
+                                            </p>
                                         </div>
                                     </div>
                                 )}
                             </div>
 
-                            {sections.show_booking_flow && <div className="lg:col-span-5">{bookingFlowCard}</div>}
+                            {sections.show_booking_flow && (
+                                <div className="lg:col-span-5">
+                                    {bookingFlowCard}
+                                </div>
+                            )}
                         </div>
                     )}
                 </div>
@@ -276,12 +360,15 @@ export default function Home({
 
             {/* Barbers Section */}
             {sections.show_barbers && (
-                <section id="kapster" className="border-b border-(--lp-border) bg-(--lp-surface-muted) py-14 sm:py-16">
+                <section
+                    id="kapster"
+                    className="border-b border-(--lp-border) bg-(--lp-surface-muted) py-14 sm:py-16"
+                >
                     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                             <div>
                                 {sectionCopy.barbers_eyebrow && (
-                                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-(--lp-accent-text)">
+                                    <p className="text-xs font-semibold tracking-[0.2em] text-(--lp-accent-text) uppercase">
                                         {sectionCopy.barbers_eyebrow}
                                     </p>
                                 )}
@@ -323,23 +410,36 @@ export default function Home({
                                                     <h3 className="truncate font-serif text-lg font-bold text-(--lp-text)">
                                                         {item.name}
                                                     </h3>
-                                                    <p className="text-xs font-medium text-(--lp-accent-text)">{item.role}</p>
+                                                    <p className="text-xs font-medium text-(--lp-accent-text)">
+                                                        {item.role}
+                                                    </p>
                                                 </div>
                                             </div>
                                             <div className="mt-4 space-y-1.5 border-t border-(--lp-border) pt-4 text-xs text-(--lp-text-muted)">
                                                 <p>
-                                                    <span className="text-(--lp-text-subtle)">Spesialisasi:</span>{' '}
+                                                    <span className="text-(--lp-text-subtle)">
+                                                        Spesialisasi:
+                                                    </span>{' '}
                                                     <span className="text-(--lp-text)">
-                                                        {item.specialty || 'Classic & Modern Cut'}
+                                                        {item.specialty ||
+                                                            'Classic & Modern Cut'}
                                                     </span>
                                                 </p>
                                                 <p>
-                                                    <span className="text-(--lp-text-subtle)">Pengalaman:</span>{' '}
-                                                    <span className="text-(--lp-text)">{item.experience}</span>
+                                                    <span className="text-(--lp-text-subtle)">
+                                                        Pengalaman:
+                                                    </span>{' '}
+                                                    <span className="text-(--lp-text)">
+                                                        {item.experience}
+                                                    </span>
                                                 </p>
                                                 <p>
-                                                    <span className="text-(--lp-text-subtle)">Hari Kerja:</span>{' '}
-                                                    <span className="text-(--lp-text)">{item.work_days}</span>
+                                                    <span className="text-(--lp-text-subtle)">
+                                                        Hari Kerja:
+                                                    </span>{' '}
+                                                    <span className="text-(--lp-text)">
+                                                        {item.work_days}
+                                                    </span>
                                                 </p>
                                             </div>
                                         </div>
@@ -355,7 +455,9 @@ export default function Home({
                                         </Link>
                                         <button
                                             type="button"
-                                            onClick={() => openOrderWithBarber(item.id)}
+                                            onClick={() =>
+                                                openOrderWithBarber(item.id)
+                                            }
                                             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-(--lp-accent-border) bg-(--lp-accent-soft) px-3 py-2 text-xs font-semibold text-(--lp-accent-text) transition hover:bg-(--lp-accent) hover:text-(--lp-accent-fg)"
                                         >
                                             <MessageCircle className="size-3.5" />
@@ -371,11 +473,14 @@ export default function Home({
 
             {/* Gallery & Testimonials */}
             {(sections.show_gallery || sections.show_testimonials) && (
-                <section id="galeri" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+                <section
+                    id="galeri"
+                    className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+                >
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                         <div>
                             {sectionCopy.gallery_eyebrow && (
-                                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-(--lp-accent-text)">
+                                <p className="text-xs font-semibold tracking-[0.2em] text-(--lp-accent-text) uppercase">
                                     {sectionCopy.gallery_eyebrow}
                                 </p>
                             )}
@@ -409,11 +514,19 @@ export default function Home({
                                         )}
                                         <div className="p-5">
                                             <div className="flex items-center justify-between text-[11px] text-(--lp-accent-text)">
-                                                <span className="font-semibold uppercase tracking-wider">{g.category}</span>
-                                                <span className="text-(--lp-text-subtle)">{g.duration}</span>
+                                                <span className="font-semibold tracking-wider uppercase">
+                                                    {g.category}
+                                                </span>
+                                                <span className="text-(--lp-text-subtle)">
+                                                    {g.duration}
+                                                </span>
                                             </div>
-                                            <h3 className="mt-3 font-serif text-lg font-bold text-(--lp-text)">{g.title}</h3>
-                                            <p className="mt-2 text-xs leading-relaxed text-(--lp-text-muted)">{g.caption}</p>
+                                            <h3 className="mt-3 font-serif text-lg font-bold text-(--lp-text)">
+                                                {g.title}
+                                            </h3>
+                                            <p className="mt-2 text-xs leading-relaxed text-(--lp-text-muted)">
+                                                {g.caption}
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
@@ -429,14 +542,25 @@ export default function Home({
                                     className="rounded-2xl border border-(--lp-border) bg-(--lp-surface) p-5 sm:p-6"
                                 >
                                     <div className="flex items-center gap-1 text-(--lp-accent-text)">
-                                        {Array.from({ length: t.rating }).map((_, idx) => (
-                                            <Star key={idx} className="size-3.5 fill-current" />
-                                        ))}
+                                        {Array.from({ length: t.rating }).map(
+                                            (_, idx) => (
+                                                <Star
+                                                    key={idx}
+                                                    className="size-3.5 fill-current"
+                                                />
+                                            ),
+                                        )}
                                     </div>
-                                    <p className="mt-3 text-sm leading-relaxed text-(--lp-text-muted)">“{t.quote}”</p>
+                                    <p className="mt-3 text-sm leading-relaxed text-(--lp-text-muted)">
+                                        “{t.quote}”
+                                    </p>
                                     <div className="mt-4 border-t border-(--lp-border) pt-3">
-                                        <p className="text-sm font-semibold text-(--lp-text)">{t.name}</p>
-                                        <p className="text-xs text-(--lp-text-subtle)">{t.role}</p>
+                                        <p className="text-sm font-semibold text-(--lp-text)">
+                                            {t.name}
+                                        </p>
+                                        <p className="text-xs text-(--lp-text-subtle)">
+                                            {t.role}
+                                        </p>
                                     </div>
                                 </div>
                             ))}
@@ -450,7 +574,7 @@ export default function Home({
                 <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
                     <div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-(--lp-accent-border) bg-(--lp-surface) p-6 sm:flex-row sm:items-center sm:p-8">
                         <div>
-                            <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--lp-accent-text)">
+                            <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-widest text-(--lp-accent-text) uppercase">
                                 <ShieldCheck className="size-4" />
                                 Sudah Punya Kode Booking?
                             </p>
@@ -458,7 +582,8 @@ export default function Home({
                                 Cek Jadwal & Antrean Hari Ini Secara Langsung
                             </h3>
                             <p className="mt-1 text-xs text-(--lp-text-muted) sm:text-sm">
-                                Masukkan kode booking atau nomor WhatsApp Anda untuk melihat status cukur terbaru.
+                                Masukkan kode booking atau nomor WhatsApp Anda
+                                untuk melihat status cukur terbaru.
                             </p>
                         </div>
                         <Link

@@ -33,7 +33,10 @@ interface PublicLayoutProps {
     onOpenQuickOrder?: () => void;
 }
 
-export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) {
+export function PublicLayout({
+    children,
+    onOpenQuickOrder,
+}: PublicLayoutProps) {
     const { barber, landing } = usePage<SharedProps>().props;
     const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -42,7 +45,9 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
     useFavicon(barber.logo_url);
     const sections = landing?.appearance?.sections;
     const showBarbers = sections?.show_barbers ?? true;
-    const showGallery = (sections?.show_gallery ?? true) || (sections?.show_testimonials ?? true);
+    const showGallery =
+        (sections?.show_gallery ?? true) ||
+        (sections?.show_testimonials ?? true);
 
     return (
         <div
@@ -53,7 +58,10 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
 
             <header className="sticky top-0 z-40 border-b border-(--lp-border) bg-(--lp-header) backdrop-blur-md">
                 <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-                    <Link href="/" className="flex items-center gap-2.5 sm:gap-3">
+                    <Link
+                        href="/"
+                        className="flex items-center gap-2.5 sm:gap-3"
+                    >
                         <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-(--lp-accent-border) bg-(--lp-accent-soft) text-(--lp-accent-text) sm:size-10">
                             {barber.logo_url ? (
                                 <img
@@ -69,7 +77,7 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                             <p className="truncate font-serif text-base font-bold tracking-wider text-(--lp-text) sm:text-lg">
                                 {barber.name}
                             </p>
-                            <p className="text-[10px] uppercase tracking-[0.2em] text-(--lp-text-muted) sm:text-[11px]">
+                            <p className="text-[10px] tracking-[0.2em] text-(--lp-text-muted) uppercase sm:text-[11px]">
                                 Booking Jadwal
                             </p>
                         </div>
@@ -77,22 +85,37 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
 
                     <nav className="hidden items-center gap-7 text-sm font-medium text-(--lp-text-muted) md:flex">
                         {showBarbers && (
-                            <a href="/#kapster" className="transition hover:text-(--lp-accent-text)">
+                            <a
+                                href="/#kapster"
+                                className="transition hover:text-(--lp-accent-text)"
+                            >
                                 Kapster
                             </a>
                         )}
                         {showGallery && (
-                            <a href="/#galeri" className="transition hover:text-(--lp-accent-text)">
+                            <a
+                                href="/#galeri"
+                                className="transition hover:text-(--lp-accent-text)"
+                            >
                                 Galeri
                             </a>
                         )}
-                        <Link href="/cek-jadwal" className="transition hover:text-(--lp-accent-text)">
+                        <Link
+                            href="/cek-jadwal"
+                            className="transition hover:text-(--lp-accent-text)"
+                        >
                             Cek Jadwal
                         </Link>
-                        <Link href="/kapster" className="text-(--lp-text-subtle) transition hover:text-(--lp-text)">
+                        <Link
+                            href="/kapster"
+                            className="text-(--lp-text-subtle) transition hover:text-(--lp-text)"
+                        >
                             Panel Kapster
                         </Link>
-                        <Link href="/admin" className="text-(--lp-text-subtle) transition hover:text-(--lp-text)">
+                        <Link
+                            href="/admin"
+                            className="text-(--lp-text-subtle) transition hover:text-(--lp-text)"
+                        >
                             Admin
                         </Link>
                     </nav>
@@ -101,11 +124,23 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                         <button
                             type="button"
                             onClick={toggleTheme}
-                            aria-label={theme === 'dark' ? 'Ganti ke Light Mode' : 'Ganti ke Dark Mode'}
-                            title={theme === 'dark' ? 'Ganti ke Light Mode' : 'Ganti ke Dark Mode'}
+                            aria-label={
+                                theme === 'dark'
+                                    ? 'Ganti ke Light Mode'
+                                    : 'Ganti ke Dark Mode'
+                            }
+                            title={
+                                theme === 'dark'
+                                    ? 'Ganti ke Light Mode'
+                                    : 'Ganti ke Dark Mode'
+                            }
                             className="inline-flex size-10 items-center justify-center rounded-xl border border-(--lp-border) bg-(--lp-surface) text-(--lp-text-muted) transition hover:border-(--lp-accent-border) hover:text-(--lp-accent-text)"
                         >
-                            {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
+                            {theme === 'dark' ? (
+                                <Sun className="size-4" />
+                            ) : (
+                                <Moon className="size-4" />
+                            )}
                         </button>
 
                         <Link
@@ -151,7 +186,7 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                                 data-theme={theme}
                             >
                                 {/* Drawer Brand Header */}
-                                <SheetHeader className="border-b border-(--lp-border) bg-(--lp-surface-muted) px-5 pt-5 pb-4 pr-14">
+                                <SheetHeader className="border-b border-(--lp-border) bg-(--lp-surface-muted) px-5 pt-5 pr-14 pb-4">
                                     <div className="flex items-center gap-3">
                                         <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-(--lp-accent-border) bg-(--lp-accent-soft) text-(--lp-accent-text)">
                                             {barber.logo_url ? (
@@ -169,7 +204,8 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                                                 {barber.name}
                                             </SheetTitle>
                                             <SheetDescription className="truncate text-[11px] text-(--lp-text-muted)">
-                                                Buka {barber.open_time} – {barber.close_time} WIB
+                                                Buka {barber.open_time} –{' '}
+                                                {barber.close_time} WIB
                                             </SheetDescription>
                                         </div>
                                     </div>
@@ -203,13 +239,15 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
 
                                     {/* Main Navigation Section */}
                                     <div className="space-y-2">
-                                        <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-(--lp-text-subtle)">
+                                        <p className="px-1 text-[11px] font-semibold tracking-[0.16em] text-(--lp-text-subtle) uppercase">
                                             Menu Utama
                                         </p>
                                         <div className="flex flex-col gap-1.5">
                                             <Link
                                                 href="/"
-                                                onClick={() => setMobileOpen(false)}
+                                                onClick={() =>
+                                                    setMobileOpen(false)
+                                                }
                                                 className="group flex min-h-12 items-center justify-between rounded-2xl border border-(--lp-border) bg-(--lp-surface) px-3.5 py-2.5 text-sm font-medium text-(--lp-text) transition hover:border-(--lp-accent-border)"
                                             >
                                                 <span className="flex items-center gap-3">
@@ -224,7 +262,9 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                                             {showBarbers && (
                                                 <a
                                                     href="/#kapster"
-                                                    onClick={() => setMobileOpen(false)}
+                                                    onClick={() =>
+                                                        setMobileOpen(false)
+                                                    }
                                                     className="group flex min-h-12 items-center justify-between rounded-2xl border border-(--lp-border) bg-(--lp-surface) px-3.5 py-2.5 text-sm font-medium text-(--lp-text) transition hover:border-(--lp-accent-border)"
                                                 >
                                                     <span className="flex items-center gap-3">
@@ -240,14 +280,18 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                                             {showGallery && (
                                                 <a
                                                     href="/#galeri"
-                                                    onClick={() => setMobileOpen(false)}
+                                                    onClick={() =>
+                                                        setMobileOpen(false)
+                                                    }
                                                     className="group flex min-h-12 items-center justify-between rounded-2xl border border-(--lp-border) bg-(--lp-surface) px-3.5 py-2.5 text-sm font-medium text-(--lp-text) transition hover:border-(--lp-accent-border)"
                                                 >
                                                     <span className="flex items-center gap-3">
                                                         <span className="flex size-8 items-center justify-center rounded-xl bg-(--lp-surface-muted) text-(--lp-text-muted) transition group-hover:text-(--lp-accent-text)">
                                                             <Images className="size-4" />
                                                         </span>
-                                                        <span>Galeri & Testimoni</span>
+                                                        <span>
+                                                            Galeri & Testimoni
+                                                        </span>
                                                     </span>
                                                     <ChevronRight className="size-4 text-(--lp-text-subtle) transition group-hover:translate-x-0.5 group-hover:text-(--lp-accent-text)" />
                                                 </a>
@@ -255,7 +299,9 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
 
                                             <Link
                                                 href="/cek-jadwal"
-                                                onClick={() => setMobileOpen(false)}
+                                                onClick={() =>
+                                                    setMobileOpen(false)
+                                                }
                                                 className="group flex min-h-12 items-center justify-between rounded-2xl border border-(--lp-accent-border) bg-(--lp-accent-soft) px-3.5 py-2.5 text-sm font-semibold text-(--lp-accent-text) transition hover:bg-(--lp-accent) hover:text-(--lp-accent-fg)"
                                             >
                                                 <span className="flex items-center gap-3">
@@ -271,13 +317,15 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
 
                                     {/* Staff Access Section */}
                                     <div className="space-y-2">
-                                        <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-(--lp-text-subtle)">
+                                        <p className="px-1 text-[11px] font-semibold tracking-[0.16em] text-(--lp-text-subtle) uppercase">
                                             Akses Staf
                                         </p>
                                         <div className="grid grid-cols-2 gap-2">
                                             <Link
                                                 href="/kapster"
-                                                onClick={() => setMobileOpen(false)}
+                                                onClick={() =>
+                                                    setMobileOpen(false)
+                                                }
                                                 className="flex flex-col items-start gap-2 rounded-2xl border border-(--lp-border) bg-(--lp-surface) p-3.5 text-xs font-semibold text-(--lp-text) transition hover:border-(--lp-accent-border) hover:text-(--lp-accent-text)"
                                             >
                                                 <span className="flex size-8 items-center justify-center rounded-xl border border-(--lp-accent-border) bg-(--lp-accent-soft) text-(--lp-accent-text)">
@@ -287,7 +335,9 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                                             </Link>
                                             <Link
                                                 href="/admin"
-                                                onClick={() => setMobileOpen(false)}
+                                                onClick={() =>
+                                                    setMobileOpen(false)
+                                                }
                                                 className="flex flex-col items-start gap-2 rounded-2xl border border-(--lp-border) bg-(--lp-surface) p-3.5 text-xs font-semibold text-(--lp-text) transition hover:border-(--lp-accent-border) hover:text-(--lp-accent-text)"
                                             >
                                                 <span className="flex size-8 items-center justify-center rounded-xl bg-(--lp-surface-muted) text-(--lp-text-muted)">
@@ -312,10 +362,16 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                                             ) : (
                                                 <Moon className="size-4 text-(--lp-accent-text)" />
                                             )}
-                                            <span>{theme === 'dark' ? 'Mode Gelap' : 'Mode Terang'}</span>
+                                            <span>
+                                                {theme === 'dark'
+                                                    ? 'Mode Gelap'
+                                                    : 'Mode Terang'}
+                                            </span>
                                         </span>
                                         <span className="rounded-full border border-(--lp-border) bg-(--lp-surface-muted) px-2.5 py-0.5 text-[10px] font-medium text-(--lp-text-muted)">
-                                            {theme === 'dark' ? 'Ganti Terang' : 'Ganti Gelap'}
+                                            {theme === 'dark'
+                                                ? 'Ganti Terang'
+                                                : 'Ganti Gelap'}
                                         </span>
                                     </button>
 
@@ -323,15 +379,31 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
                                         <p className="flex items-center gap-1.5">
                                             <Clock className="size-3.5 shrink-0 text-(--lp-accent-text)" />
                                             <span>
-                                                Setiap hari · {barber.open_time} – {barber.close_time} WIB
+                                                Setiap hari · {barber.open_time}{' '}
+                                                – {barber.close_time} WIB
                                             </span>
                                         </p>
-                                        {barber.address && (
-                                            <p className="flex items-start gap-1.5">
-                                                <MapPin className="mt-0.5 size-3.5 shrink-0 text-(--lp-accent-text)" />
-                                                <span className="line-clamp-2">{barber.address}</span>
-                                            </p>
-                                        )}
+                                        {barber.address &&
+                                            (barber.maps_url ? (
+                                                <a
+                                                    href={barber.maps_url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="flex items-start gap-1.5 text-(--lp-text-muted) transition hover:text-(--lp-accent-text)"
+                                                >
+                                                    <MapPin className="mt-0.5 size-3.5 shrink-0 text-(--lp-accent-text)" />
+                                                    <span className="line-clamp-2 underline-offset-2 hover:underline">
+                                                        {barber.address}
+                                                    </span>
+                                                </a>
+                                            ) : (
+                                                <p className="flex items-start gap-1.5">
+                                                    <MapPin className="mt-0.5 size-3.5 shrink-0 text-(--lp-accent-text)" />
+                                                    <span className="line-clamp-2">
+                                                        {barber.address}
+                                                    </span>
+                                                </p>
+                                            ))}
                                     </div>
                                 </div>
                             </SheetContent>
@@ -344,12 +416,29 @@ export function PublicLayout({ children, onOpenQuickOrder }: PublicLayoutProps) 
 
             <footer className="border-t border-(--lp-border) bg-(--lp-surface-muted) py-10 text-center text-xs text-(--lp-text-subtle)">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <p className="font-serif text-base font-bold text-(--lp-text)">{barber.full_name}</p>
-                    <p className="mt-1 text-(--lp-text-muted)">
-                        {barber.address} · Buka {barber.open_time} – {barber.close_time} WIB
+                    <p className="font-serif text-base font-bold text-(--lp-text)">
+                        {barber.full_name}
                     </p>
+                    <p className="mt-1 text-(--lp-text-muted)">
+                        {barber.address} · Buka {barber.open_time} –{' '}
+                        {barber.close_time} WIB
+                    </p>
+                    {barber.maps_url && (
+                        <p className="mt-2">
+                            <a
+                                href={barber.maps_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 font-medium text-(--lp-accent-text) hover:underline"
+                            >
+                                <MapPin className="size-3.5" />
+                                Lihat Lokasi di Google Maps
+                            </a>
+                        </p>
+                    )}
                     <p className="mt-4">
-                        &copy; {new Date().getFullYear()} {barber.full_name}. Sistem Jadwal & Antrean Barbershop.
+                        &copy; {new Date().getFullYear()} {barber.full_name}.
+                        Sistem Jadwal & Antrean Barbershop.
                     </p>
                 </div>
             </footer>
